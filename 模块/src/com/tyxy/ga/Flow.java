@@ -304,7 +304,7 @@ public class Flow {
             return;
         }
         run = true;
-        new Thread(new Runnable() {
+        Thread fl = new Thread(new Runnable() {
             public void run() {
                 while (run) {
                     try {
@@ -322,7 +322,9 @@ public class Flow {
                     }
                 }
             }
-        }, "tyxy-flow").start();
+        }, "tyxy-flow");
+        fl.setDaemon(true);
+        fl.start();
     }
 
     public static void stop() {

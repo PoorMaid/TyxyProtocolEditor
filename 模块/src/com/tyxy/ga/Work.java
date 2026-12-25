@@ -21,7 +21,7 @@ public class Work {
     static ThreadPoolExecutor IOEX = build(1);
 
     static ThreadPoolExecutor build(int core) {
-        return new ThreadPoolExecutor(core, core, 30L, TimeUnit.SECONDS,
+        ThreadPoolExecutor ex = new ThreadPoolExecutor(core, core, 30L, TimeUnit.SECONDS,
                 new LinkedBlockingQueue<Runnable>(), new ThreadFactory() {
                     public Thread newThread(Runnable r) {
                         Thread t = new Thread(r, "tyxy-work-" + SEQ.getAndIncrement());
@@ -30,6 +30,8 @@ public class Work {
                         return t;
                     }
                 }, new ThreadPoolExecutor.AbortPolicy());
+        ex.allowCoreThreadTimeOut(true);
+        return ex;
     }
 
     public static String levelName() {
@@ -49,6 +51,14 @@ public class Work {
             lv = 1;
         }
         CORE = LV_CORE[lv];
+        try {
+            ThreadPoolExecutor old = EX;
+            EX = build(CORE);
+            if (old != null) {
+                old.shutdown();
+            }
+        } catch (Throwable t) {
+        }
     }
 
     public static void setLevel(int i) {

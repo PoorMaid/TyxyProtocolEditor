@@ -219,7 +219,7 @@ public class Macro {
         }
         stopFlag = false;
         run = true;
-        new Thread(new Runnable() {
+        Thread mc = new Thread(new Runnable() {
             public void run() {
                 int rep = repeat <= 0 ? 1000000 : repeat;
                 ArrayList<Step> snap;
@@ -244,7 +244,9 @@ public class Macro {
                     run = false;
                 }
             }
-        }, "tyxy-macro").start();
+        }, "tyxy-macro");
+        mc.setDaemon(true);
+        mc.start();
         return true;
     }
 
