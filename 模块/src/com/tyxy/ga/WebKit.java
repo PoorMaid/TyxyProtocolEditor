@@ -2,7 +2,6 @@ package com.tyxy.ga;
 
 import android.app.Activity;
 import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -32,7 +31,7 @@ public class WebKit {
 
     public static final ArrayList<Inst> INST = new ArrayList<Inst>();
     public static final int MAX_INST = 24;
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static final Handler H = Work.H;
     static volatile boolean installed;
     static volatile boolean started;
     static volatile boolean auto = true;

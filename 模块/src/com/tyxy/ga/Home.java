@@ -9,7 +9,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -48,7 +47,7 @@ public class Home extends Activity {
     static int C_DIM = 0xFF16232E;
     static int C_LINE = 0xFF23323E;
 
-    final Handler H = new Handler(Looper.getMainLooper());
+    final Handler H = Work.H;
     LinearLayout body;
     LinearLayout bar;
     ScrollView scroll;

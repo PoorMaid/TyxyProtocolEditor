@@ -1998,6 +1998,9 @@ public class Panel {
     }
 
     static void info(String title, String body) {
+        if (act == null) {
+            return;
+        }
         LinearLayout l = col();
         l.setPadding(dp(14), dp(8), dp(14), dp(6));
         TextView t = tv(body == null || body.length() == 0 ? "（空）" : body, 10, TXT);

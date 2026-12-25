@@ -1,7 +1,6 @@
 package com.tyxy.ga;
 
 import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -13,7 +12,7 @@ import java.util.Random;
 public class Touch {
 
     static volatile View root;
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static final Handler H = Work.H;
     static final Random RND = new Random();
 
     public static volatile int offX;

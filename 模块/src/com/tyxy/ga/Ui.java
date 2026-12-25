@@ -12,7 +12,7 @@ import java.util.concurrent.CountDownLatch;
 
 public class Ui {
 
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static final Handler H = Work.H;
 
     public static final ArrayList<View> CLICK = new ArrayList<View>();
     public static final ArrayList<String> TEXTS = new ArrayList<String>();

@@ -4,14 +4,13 @@ import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 
 import java.util.concurrent.CountDownLatch;
 
 public class Shot {
 
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static final Handler H = Work.H;
     static Bitmap bmp;
     static long at;
     static int w;

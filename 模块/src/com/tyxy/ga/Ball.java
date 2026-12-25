@@ -6,7 +6,6 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
-import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -21,7 +20,7 @@ import de.robv.android.xposed.XposedBridge;
 
 public class Ball {
 
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static final Handler H = Work.H;
 
     static View view;
     static TextView label;
