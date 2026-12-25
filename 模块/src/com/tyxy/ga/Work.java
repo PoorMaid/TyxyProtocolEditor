@@ -103,23 +103,34 @@ public class Work {
         return false;
     }
 
-    public static void run(final Runnable r) {
+    public static void run(final Runnable r, final String tag) {
         full();
         try {
             EX.execute(new Runnable() {
                 public void run() {
+                    Thread ct = Thread.currentThread();
+                    String old = ct.getName();
+                    if (tag != null && tag.length() > 0) {
+                        ct.setName(tag);
+                    }
                     try {
                         r.run();
                     } catch (Throwable t) {
                         try {
-                            Panel.log("后台出错 " + t);
+                            Panel.log("后台出错 " + tag + " " + t);
                         } catch (Throwable t2) {
                         }
+                    } finally {
+                        ct.setName(old);
                     }
                 }
             });
         } catch (Throwable t) {
         }
+    }
+
+    public static void run(final Runnable r) {
+        run(r, null);
     }
 
     public static void ui(final Runnable r) {

@@ -56,7 +56,7 @@ public class Vm {
         cbBusy++;
         stop = false;
         deadline = budgetMin > 0 ? System.currentTimeMillis() + budgetMin * 60000L : 0;
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 try {
                     Object[] ast = parse(lex(code));
@@ -72,7 +72,30 @@ public class Vm {
                     cbBusy--;
                 }
             }
-        }, "tyxy-cb").start();
+        }, "tyxy-cb");
+    }
+
+    public static void runLine(String code) {
+        if (code == null || code.trim().length() == 0) {
+            return;
+        }
+        final String src = code;
+        Work.run(new Runnable() {
+            public void run() {
+                try {
+                    Object[] ast = parse(lex(src));
+                    HashMap<String, Object> env = new HashMap<String, Object>();
+                    env.put("act", Panel.act());
+                    exec(ast, env);
+                } catch (Throwable t) {
+                    logln("终端错误：" + (t.getMessage() == null ? t.toString() : t.getMessage()));
+                }
+            }
+        }, "tyxy-term");
+    }
+
+    public static String ask(String prompt, String def) {
+        return Terminal.ask(prompt, def == null ? "" : def);
     }
 
     public static void run(final String code, final android.app.Activity act) {
@@ -82,7 +105,7 @@ public class Vm {
         stop = false;
         deadline = budgetMin > 0 ? System.currentTimeMillis() + budgetMin * 60000L : 0;
         running = true;
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 long t0 = System.currentTimeMillis();
                 logln("开始 " + t0 % 100000);
@@ -100,7 +123,7 @@ public class Vm {
                     deadline = 0;
                 }
             }
-        }, "tyxy-script").start();
+        }, "tyxy-script");
     }
 
     static final String[] KW = {"if", "then", "else", "elseif", "end", "while", "do", "for", "local", "break", "and", "or", "not", "true", "false", "nil", "return"};
@@ -963,6 +986,9 @@ public class Vm {
             logln(b.toString());
             return 0.0;
         }
+        if ("ask".equals(n) || "input".equals(n) || "prompt".equals(n)) {
+            return Vm.ask(str(a[0]), a.length > 1 ? str(a[1]) : "");
+        }
         if ("toast".equals(n)) { Panel.toast(String.valueOf(str(a[0]))); return 0.0; }
         if ("sleep".equals(n)) {
             long ms = (long) d(a.length > 0 ? a[0] : 100.0);
@@ -1024,6 +1050,10 @@ public class Vm {
         }
         if ("winSwitch".equals(n)) {
             Win.sw((int) d(a[0]), str(a[1]), d(a.length > 2 ? a[2] : 0.0) != 0, a.length > 3 ? str(a[3]) : "");
+            return 1.0;
+        }
+        if ("winInput".equals(n)) {
+            Win.input((int) d(a[0]), str(a[1]), a.length > 2 ? str(a[2]) : "", a.length > 3 ? str(a[3]) : "");
             return 1.0;
         }
         if ("winShow".equals(n)) {

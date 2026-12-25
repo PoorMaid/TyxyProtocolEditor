@@ -119,16 +119,16 @@ public class Packer {
             byte[] p12 = readAsset("ga.p12");
             String how;
             if (p12 != null && p12.length > 0) {
-                how = "包内 assets/ga.p12 · " + size(p12.length);
+                how = "包内 ga.p12 · " + size(p12.length);
                 Sign.loadKey(p12, "ga", "gapass");
                 how = how + " · 能解开";
             } else {
-                File lf = new File(Cfg.DIR, "ga.p12");
+                File lf = Self.ownKeyFile();
                 if (lf.isFile()) {
                     Sign.loadKeyFile(lf, "ga", "gapass");
                     how = "数据目录 ga.p12 · " + size(lf.length()) + " · 能解开";
                 } else {
-                    how = "两处都没有，装回官方包";
+                    how = "自身包和数据目录都没有，重装辅助模块";
                 }
             }
             boolean ok = how.indexOf("能解开") >= 0;
@@ -230,18 +230,23 @@ public class Packer {
     }
 
     static byte[] readAsset(String name) throws Throwable {
-        if (Res.ctx() == null) {
-            return null;
+        byte[] b = Self.asset(name);
+        if (b != null) {
+            return b;
         }
-        InputStream in = Res.ctx().getAssets().open(name);
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] b = new byte[8192];
-        int k;
-        while ((k = in.read(b)) > 0) {
-            bo.write(b, 0, k);
+        File f = new File(Cfg.DIR, name);
+        if (f.isFile()) {
+            FileInputStream in = new FileInputStream(f);
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int k;
+            while ((k = in.read(buf)) > 0) {
+                bo.write(buf, 0, k);
+            }
+            in.close();
+            return bo.toByteArray();
         }
-        in.close();
-        return bo.toByteArray();
+        return null;
     }
 
     public static Bitmap square(Bitmap src, int size) {
@@ -393,9 +398,9 @@ public class Packer {
             k = Sign.loadKey(p12, "ga", "gapass");
             ex.put("assets/ga.p12", p12);
         } else {
-            File local = new File(Cfg.DIR, "ga.p12");
+            File local = Self.ownKeyFile();
             if (!local.isFile()) {
-                throw new RuntimeException("缺签名密钥，装回官方包再打包");
+                throw new RuntimeException("缺签名密钥，重装辅助模块再打包");
             }
             k = Sign.loadKeyFile(local, "ga", "gapass");
             k.cert.checkValidity();

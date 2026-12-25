@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
@@ -145,6 +146,19 @@ public class Win {
         }
     }
 
+    public static void input(int id, String label, String def, String code) {
+        W w = get(id);
+        if (w == null) {
+            return;
+        }
+        synchronized (w.items) {
+            w.items.add(new Object[]{"input", label, def == null ? "" : def, code == null ? "" : code});
+        }
+        if (w.open) {
+            rebuild(w);
+        }
+    }
+
     public static void setTitle(int id, String t) {
         W w = get(id);
         if (w == null) {
@@ -244,7 +258,57 @@ public class Win {
         Vm.runPart(code, Panel.act(), seed);
     }
 
+    static void fireStr(W w, String code, String val) {
+        if (code == null || code.length() == 0) {
+            return;
+        }
+        HashMap<String, Object> seed = new HashMap<String, Object>();
+        seed.put("V", val == null ? "" : val);
+        seed.put("W", Double.valueOf(w.id));
+        if (w.pack.length() > 0) {
+            seed.put("PACK", w.pack);
+            seed.put("PACKDIR", w.packDir);
+        }
+        Vm.runPart(code, Panel.act(), seed);
+    }
+
+    public static void remountAll() {
+        Work.ui(new Runnable() {
+            public void run() {
+                ArrayList<W> cp;
+                synchronized (WS) {
+                    cp = new ArrayList<W>(WS);
+                }
+                for (int i = 0; i < cp.size(); i++) {
+                    W w = cp.get(i);
+                    if (w.open) {
+                        detach(w);
+                        rebuildNow(w);
+                    }
+                }
+            }
+        });
+    }
+
+    public static void releaseAll() {
+        ArrayList<W> cp;
+        synchronized (WS) {
+            cp = new ArrayList<W>(WS);
+        }
+        for (int i = 0; i < cp.size(); i++) {
+            detach(cp.get(i));
+        }
+    }
+
     static void rebuild(final W w) {
+        Work.ui(new Runnable() {
+            public void run() {
+                rebuildNow(w);
+            }
+        });
+    }
+
+    static void rebuildNow(final W w) {
         Activity a = Panel.act();
         if (a == null) {
             return;
@@ -394,6 +458,39 @@ public class Win {
                         LinearLayout.LayoutParams hlp2 = new LinearLayout.LayoutParams(-1, -2);
                         hlp2.topMargin = dp(6);
                         box.addView(hr, hlp2);
+                    } else if ("input".equals(kind)) {
+                        final String lab = String.valueOf(it[1]);
+                        final String def = String.valueOf(it[2]);
+                        final String code = String.valueOf(it[3]);
+                        TextView lt = new TextView(a);
+                        lt.setText(lab);
+                        lt.setTextSize(12);
+                        lt.setTextColor(0xFFB9C8DA);
+                        box.addView(lt, new LinearLayout.LayoutParams(-1, -2));
+                        LinearLayout ir = new LinearLayout(a);
+                        ir.setOrientation(LinearLayout.HORIZONTAL);
+                        ir.setGravity(Gravity.CENTER_VERTICAL);
+                        final EditText e = new EditText(a);
+                        e.setText(def);
+                        e.setTextSize(12);
+                        e.setSingleLine(true);
+                        ir.addView(e, new LinearLayout.LayoutParams(0, dp(34), 1));
+                        TextView ok = new TextView(a);
+                        ok.setText("确定");
+                        ok.setTextSize(12);
+                        ok.setTextColor(0xFF04120C);
+                        ok.setGravity(Gravity.CENTER);
+                        ok.setPadding(dp(10), dp(6), dp(10), dp(6));
+                        ok.setBackgroundDrawable(bg(0xFF2EE6A8, 0, 10, 0));
+                        ok.setOnClickListener(new View.OnClickListener() {
+                            public void onClick(View v) {
+                                fireStr(w, code, e.getText().toString());
+                            }
+                        });
+                        ir.addView(ok, new LinearLayout.LayoutParams(-2, -2));
+                        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
+                        ilp.topMargin = dp(5);
+                        box.addView(ir, ilp);
                     }
                 }
             }

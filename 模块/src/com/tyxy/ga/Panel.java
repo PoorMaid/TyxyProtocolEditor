@@ -55,6 +55,10 @@ public class Panel {
     static boolean tickOn;
     static boolean scriptTickOn;
     static TextView scriptLog;
+    static TextView termLog;
+    static EditText termIn;
+    static ScrollView termSv;
+    static boolean termTickOn;
     static final Handler H = new Handler(Looper.getMainLooper());
     static final StringBuilder logs = new StringBuilder();
 
@@ -254,6 +258,10 @@ public class Panel {
             d.addView(wrap, new FrameLayout.LayoutParams(-1, dp(480), Gravity.BOTTOM));
         } catch (Throwable t) {
             return;
+        }
+        try {
+            Win.remountAll();
+        } catch (Throwable tw) {
         }
         boolean guest = false;
         try {
@@ -7048,6 +7056,39 @@ public class Panel {
         }, 800);
     }
 
+    static void sendTerm() {
+        if (termIn == null) {
+            return;
+        }
+        String s = termIn.getText().toString().trim();
+        if (s.length() == 0) {
+            return;
+        }
+        Vm.logln("> " + s);
+        Vm.runLine(s);
+        termIn.setText("");
+    }
+
+    static void termTick() {
+        if (termTickOn) {
+            return;
+        }
+        termTickOn = true;
+        H.postDelayed(new Runnable() {
+            public void run() {
+                if (!open || tab != T_PACK || termLog == null) {
+                    termTickOn = false;
+                    return;
+                }
+                termLog.setText(Vm.log());
+                if (termSv != null) {
+                    termSv.fullScroll(ScrollView.FOCUS_DOWN);
+                }
+                H.postDelayed(this, 800);
+            }
+        }, 800);
+    }
+
     static void pre() {
         Pre.load(act);
         LinearLayout r = row();
@@ -9940,6 +9981,10 @@ static EditText trgName;
         tabBar2 = null;
         head = null;
         foot = null;
+        try {
+            Win.releaseAll();
+        } catch (Throwable t) {
+        }
         act = null;
         dec = null;
         open = false;
@@ -14123,7 +14168,7 @@ static EditText trgName;
         if (!"1".equals(Cfg.get("packauto", "1"))) {
             return;
         }
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 try {
                     Seed.installIfNeeded();
@@ -14134,7 +14179,7 @@ static EditText trgName;
                     Crash.note("脚本集自启失败 " + t);
                 }
             }
-        }, "tyxy-pack").start();
+        }, "tyxy-pack");
     }
 
     static void packNew() {
@@ -14485,7 +14530,7 @@ static EditText trgName;
         packBusy = true;
         toast("打包中，几十秒");
         final byte[] icon = packIcon;
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 String res;
                 Throwable err = null;
@@ -14508,7 +14553,7 @@ static EditText trgName;
                     }
                 });
             }
-        }, "tyxy-pack-build").start();
+        }, "tyxy-pack-build");
     }
 
     static void packPage() {
@@ -14651,6 +14696,50 @@ static EditText trgName;
             }
         }), lp(-2, dp(32), 0));
         body.addView(pr4);
+
+        sec("终端 · 输出与命令");
+        body.addView(tv("脚本的 log / print 都在这里实时显示；下面输入一行命令点「发送」直接交给脚本解释器执行，ask() 会弹窗找你填路径或参数。", 10, SUB));
+
+        termSv = new ScrollView(act);
+        termLog = tv(Vm.log(), 9, SUB);
+        termLog.setTextIsSelectable(true);
+        termSv.addView(termLog, new LinearLayout.LayoutParams(-1, -2));
+        body.addView(termSv, new LinearLayout.LayoutParams(-1, dp(150)));
+
+        LinearLayout ti = row();
+        termIn = inp("命令，例如 packList()", "", false);
+        ti.addView(termIn, lp(0, dp(32), 1));
+        ti.addView(acc("发送", new View.OnClickListener() {
+            public void onClick(View v) {
+                sendTerm();
+            }
+        }), lp(-2, dp(32), 0));
+        body.addView(ti);
+
+        LinearLayout tc = row();
+        tc.addView(btn("清日志", new View.OnClickListener() {
+            public void onClick(View v) {
+                Vm.clear();
+                if (termLog != null) {
+                    termLog.setText("");
+                }
+            }
+        }), lp(0, dp(28), 1));
+        tc.addView(btn("复制日志", new View.OnClickListener() {
+            public void onClick(View v) {
+                Io.copy(act, Vm.log());
+                toast("日志已复制");
+            }
+        }), lp(0, dp(28), 1));
+        tc.addView(btn("停止脚本", new View.OnClickListener() {
+            public void onClick(View v) {
+                Vm.stop = true;
+                Win.closeAll();
+                toast("已停止");
+            }
+        }), lp(0, dp(28), 1));
+        body.addView(tc);
+        termTick();
 
         sec("脚本能用的窗口函数");
         body.addView(tv("w = win(\"标题\", 240) 建窗；winText(w, \"字\")；winBtn(w, \"按钮\", \"要执行的代码\")；winSlider(w, \"名字\", 最小, 最大, 当前, \"代码\")；winSwitch(w, \"名字\", true, \"代码\")；winShow(w) / winHide(w) / winClose(w)；winClear(w)。回调里 V 是当前值，W 是窗口号。", 10, SUB));
