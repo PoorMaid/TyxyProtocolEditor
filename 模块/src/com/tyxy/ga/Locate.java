@@ -143,7 +143,7 @@ public class Locate {
 
     static void numeric(final Activity a, final double v) {
         Panel.toast("按 " + Mem.fmt(v) + " 找存放它的地址…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 final int t = search(v);
                 Panel.H.post(new Runnable() {
@@ -152,12 +152,12 @@ public class Locate {
                     }
                 });
             }
-        }).start();
+        }, "tyxy-locate-num");
     }
 
     static void text(final Activity a, final String txt) {
         Panel.toast("在内存里找这段文字…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 int n = Mem.strSearch(txt, false);
                 boolean wide = false;
@@ -173,7 +173,7 @@ public class Locate {
                     }
                 });
             }
-        }).start();
+        }, "tyxy-locate-text");
     }
 
     static void showText(final Activity a, final String txt, final int n, final boolean wide) {
@@ -421,7 +421,7 @@ public class Locate {
 
     static void rescan(final Activity a, final double v, final int t) {
         Panel.toast("按 " + Mem.name(t) + " 重搜…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 Mem.start(t, v, 0, 0, false);
                 waitDone();
@@ -436,7 +436,7 @@ public class Locate {
                     }
                 });
             }
-        }, "tyxy-loc-rescan").start();
+        }, "tyxy-loc-rescan");
     }
 
     static void probe(final Activity a, final double v, final int type, final int idx) {
@@ -628,7 +628,7 @@ public class Locate {
 
     static void refine(final Activity a, final double v, final int type, final int mode) {
         Panel.toast("筛选中…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 Mem.start(type, 0, 0, mode, true);
                 waitDone();
@@ -638,7 +638,7 @@ public class Locate {
                     }
                 });
             }
-        }).start();
+        }, "tyxy-loc-refine");
     }
 
     public static void fromString(final String raw) {
@@ -646,7 +646,7 @@ public class Locate {
             Panel.toast("先选中带文字的控件");
             return;
         }
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 final int n = Mem.strSearch(raw.trim(), false);
                 Panel.H.post(new Runnable() {
@@ -657,6 +657,6 @@ public class Locate {
                     }
                 });
             }
-        }).start();
+        }, "tyxy-loc-str");
     }
 }

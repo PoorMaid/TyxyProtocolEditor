@@ -524,7 +524,10 @@ public class Api {
         if (SCACHE == null) {
             SCACHE = new java.util.HashMap<String, JSONObject>();
         }
-        JSONObject cc = SCACHE.get(method);
+        JSONObject cc;
+        synchronized (SCACHE) {
+            cc = SCACHE.get(method);
+        }
         if (cc != null) {
             return cc;
         }
@@ -571,7 +574,12 @@ public class Api {
             sc.put("additionalProperties", true);
         } catch (Throwable t) {
         }
-        SCACHE.put(method, sc);
+        synchronized (SCACHE) {
+            if (SCACHE.size() > 64) {
+                SCACHE.clear();
+            }
+            SCACHE.put(method, sc);
+        }
         return sc;
     }
 
@@ -1497,6 +1505,7 @@ public class Api {
                     }
                 }
             }, "tyxy-api-import");
+            th.setDaemon(true);
             th.start();
             try {
                 th.join(20000);
@@ -1578,6 +1587,7 @@ public class Api {
                     }
                 }
             }, "tyxy-api-build");
+            th.setDaemon(true);
             th.start();
             th.join(180000);
             if (out[0] == null) {

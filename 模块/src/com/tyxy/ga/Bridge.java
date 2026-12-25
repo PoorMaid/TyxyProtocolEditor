@@ -176,11 +176,13 @@ public class Bridge {
                 on = true;
                 startedAt = System.currentTimeMillis();
                 lastErr = "";
-                new Thread(new Runnable() {
+                Thread br = new Thread(new Runnable() {
                     public void run() {
                         acceptLoop();
                     }
-                }, "tyxy-bridge").start();
+                }, "tyxy-bridge");
+                br.setDaemon(true);
+                br.start();
                 Rec.add("AI 服务起来了：" + urlLocal() + (lan ? (" · 局域网 " + urlLan()) : ""));
                 try {
                     Peers.start();

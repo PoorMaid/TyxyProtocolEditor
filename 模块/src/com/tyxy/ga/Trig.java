@@ -243,6 +243,7 @@ public class Trig {
                 loop();
             }
         }, "tyxy-trig");
+        th.setDaemon(true);
         th.start();
     }
 

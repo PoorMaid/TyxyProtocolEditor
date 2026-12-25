@@ -81,6 +81,8 @@ public class Runner {
                 }
             }
         });
+        th.setDaemon(true);
+        th.setName("tyxy-runner");
         th.start();
     }
 

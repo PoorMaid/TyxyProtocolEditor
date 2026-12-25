@@ -1,64 +1,27 @@
 package com.tyxy.ga;
 
-import android.os.Handler;
-import android.os.Looper;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
 public class Perf {
 
-    static final Handler H = new Handler(Looper.getMainLooper());
-    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
     static final ArrayList<Runnable> CLEAN = new ArrayList<Runnable>();
 
-    static {
-        BG.allowCoreThreadTimeOut(true);
-        IO.allowCoreThreadTimeOut(true);
-    }
-
     public static void post(Runnable r) {
-        if (r == null) {
-            return;
-        }
-        try {
-            H.post(r);
-        } catch (Throwable t) {
-            r.run();
-        }
+        Work.ui(r);
     }
 
     public static void later(Runnable r, long ms) {
-        if (r != null) {
-            H.postDelayed(r, ms);
-        }
+        Work.ui(r, (int) ms);
     }
 
     public static void bg(Runnable r) {
-        if (r == null) {
-            return;
-        }
-        try {
-            BG.execute(r);
-        } catch (Throwable t) {
-            new Thread(r).start();
-        }
+        Work.bg(r);
     }
 
     public static void io(Runnable r) {
-        if (r == null) {
-            return;
-        }
-        try {
-            IO.execute(r);
-        } catch (Throwable t) {
-            new Thread(r).start();
-        }
+        Work.io(r);
     }
 
     public static void reg(Runnable r) {
@@ -166,7 +129,7 @@ public class Perf {
             }
         } catch (Throwable t) {
         }
-        sb.append('\n').append("后台池 排队 ").append(BG.getQueue().size()).append(" 跑着 ").append(BG.getActiveCount());
+        sb.append('\n').append("后台池 排队 ").append(Work.queued()).append(" 跑着 ").append(Work.busy());
         tCache = sb.toString();
         tAt = System.currentTimeMillis();
         return tCache;

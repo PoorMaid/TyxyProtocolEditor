@@ -25,7 +25,7 @@ public class Sync {
         }
         on = true;
         server = true;
-        new Thread(new Runnable() {
+        Thread srv = new Thread(new Runnable() {
             public void run() {
                 try {
                     ss = new ServerSocket(PORT);
@@ -44,11 +44,13 @@ public class Sync {
                         s.setSoTimeout(0);
                         linked = true;
                         Panel.log("同步：接上一个实例（旧连接已清理）");
-                        new Thread(new Runnable() {
+                        Thread rr = new Thread(new Runnable() {
                             public void run() {
                                 readLoop(s);
                             }
-                        }, "tyxy-sync-r").start();
+                        }, "tyxy-sync-r");
+                        rr.setDaemon(true);
+                        rr.start();
                     }
                 } catch (Throwable t) {
                     Panel.log("同步总线起不来：" + t.getMessage() + "（端口 " + PORT + " 被别的实例占了？改成「连主」）");
@@ -56,7 +58,9 @@ public class Sync {
                     linked = false;
                 }
             }
-        }, "tyxy-sync-s").start();
+        }, "tyxy-sync-s");
+        srv.setDaemon(true);
+        srv.start();
     }
 
     public static void connect() {
@@ -66,7 +70,7 @@ public class Sync {
         on = true;
         server = false;
         linked = false;
-        new Thread(new Runnable() {
+        Thread cli = new Thread(new Runnable() {
             public void run() {
                 int tries = 0;
                 while (on && !server && !linked) {
@@ -95,7 +99,9 @@ public class Sync {
                 }
                 linked = false;
             }
-        }, "tyxy-sync-c").start();
+        }, "tyxy-sync-c");
+        cli.setDaemon(true);
+        cli.start();
     }
 
     static void readLoop(Socket s) {

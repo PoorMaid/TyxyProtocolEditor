@@ -825,7 +825,7 @@ public class Home extends Activity {
 
     void doExp() {
         toast("打包中…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 final String r = Backup.export(Home.this);
                 H.post(new Runnable() {
@@ -839,7 +839,7 @@ public class Home extends Activity {
                     }
                 });
             }
-        }, "tyxy-home-exp").start();
+        }, "tyxy-home-exp");
     }
 
     void impPick(final boolean merge) {
@@ -873,7 +873,7 @@ public class Home extends Activity {
 
     void doImp(final String path, final boolean merge) {
         toast("导入中…");
-        new Thread(new Runnable() {
+        Work.run(new Runnable() {
             public void run() {
                 final String r = Backup.imp(Home.this, path, merge);
                 H.post(new Runnable() {
@@ -889,7 +889,7 @@ public class Home extends Activity {
                     }
                 });
             }
-        }, "tyxy-home-imp").start();
+        }, "tyxy-home-imp");
     }
 
     String uiGet(String key, String def) {
@@ -1071,7 +1071,7 @@ public class Home extends Activity {
         p3.addView(b(Root.state == Root.OK ? "Root ✓" : "Root", new View.OnClickListener() {
             public void onClick(View v) {
                 toast("正在叫 root，第一次请在管理器里点允许");
-                new Thread(new Runnable() {
+                Work.run(new Runnable() {
                     public void run() {
                         Root.ask();
                         Work.ui(new Runnable() {
@@ -1081,7 +1081,7 @@ public class Home extends Activity {
                             }
                         });
                     }
-                }, "tyxy-rootask").start();
+                }, "tyxy-rootask");
             }
         }), lp(0, dp(30), 1));
         body.addView(p3);
@@ -1297,7 +1297,7 @@ public class Home extends Activity {
                     toast("接口没开");
                     return;
                 }
-                new Thread(new Runnable() {
+                Work.run(new Runnable() {
                     public void run() {
                         String r;
                         try {
@@ -1323,12 +1323,12 @@ public class Home extends Activity {
                             }
                         });
                     }
-                }).start();
+                }, "tyxy-api-self");
             }
         }), lp(0, dp(30), 1));
         ai3.addView(b("方法清单", new View.OnClickListener() {
             public void onClick(View v) {
-                new Thread(new Runnable() {
+                Work.run(new Runnable() {
                     public void run() {
                         String r;
                         try {
@@ -1355,7 +1355,7 @@ public class Home extends Activity {
                             }
                         });
                     }
-                }).start();
+                }, "tyxy-methods");
             }
         }), lp(-2, dp(30), 0));
         body.addView(ai3);

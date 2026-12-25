@@ -18,6 +18,7 @@ public class Work {
     static final int MAXQ = 96;
     static final AtomicInteger SEQ = new AtomicInteger(1);
     static ThreadPoolExecutor EX = build(3);
+    static ThreadPoolExecutor IOEX = build(1);
 
     static ThreadPoolExecutor build(int core) {
         return new ThreadPoolExecutor(core, core, 30L, TimeUnit.SECONDS,
@@ -131,6 +132,40 @@ public class Work {
 
     public static void run(final Runnable r) {
         run(r, null);
+    }
+
+    public static void bg(final Runnable r) {
+        run(r, null);
+    }
+
+    public static void io(final Runnable r, final String tag) {
+        full();
+        try {
+            IOEX.execute(new Runnable() {
+                public void run() {
+                    Thread ct = Thread.currentThread();
+                    String old = ct.getName();
+                    if (tag != null && tag.length() > 0) {
+                        ct.setName(tag);
+                    }
+                    try {
+                        r.run();
+                    } catch (Throwable t) {
+                        try {
+                            Panel.log("IO 出错 " + tag + " " + t);
+                        } catch (Throwable t2) {
+                        }
+                    } finally {
+                        ct.setName(old);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
+    public static void io(final Runnable r) {
+        io(r, null);
     }
 
     public static void ui(final Runnable r) {
