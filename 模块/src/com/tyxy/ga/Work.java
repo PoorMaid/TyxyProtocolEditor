@@ -82,7 +82,7 @@ public class Work {
     public static void nextLevel() {
         setLevel((lv + 1) % LV.length);
     }
-    static final Handler H = new Handler(Looper.getMainLooper());
+    public static final Handler H = new Handler(Looper.getMainLooper());
 
     public static int busy() {
         try {

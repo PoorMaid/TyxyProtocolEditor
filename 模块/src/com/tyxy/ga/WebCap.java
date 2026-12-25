@@ -51,7 +51,7 @@ public class WebCap {
                     add("load", "GET", u, 0, 0, "");
                     final WebView w = (WebView) o;
                     try {
-                        Panel.H.postDelayed(new Runnable() {
+                        Work.ui(new Runnable() {
                             public void run() {
                                 try {
                                     w.evaluateJavascript(JS, null);

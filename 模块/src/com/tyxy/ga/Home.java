@@ -1300,8 +1300,9 @@ public class Home extends Activity {
                 Work.run(new Runnable() {
                     public void run() {
                         String r;
+                        java.net.HttpURLConnection c = null;
                         try {
-                            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(Bridge.urlLocal() + "methods").openConnection();
+                            c = (java.net.HttpURLConnection) new java.net.URL(Bridge.urlLocal() + "methods").openConnection();
                             c.setConnectTimeout(3000);
                             c.setReadTimeout(3000);
                             c.setRequestProperty("Authorization", "Bearer " + Bridge.pass());
@@ -1315,9 +1316,13 @@ public class Home extends Activity {
                             r = "HTTP " + code + " · " + (n > 0 ? new String(buf, 0, n, "UTF-8") : "空");
                         } catch (Throwable t) {
                             r = "连不上：" + t;
+                        } finally {
+                            if (c != null) {
+                                c.disconnect();
+                            }
                         }
                         final String rr = r;
-                        runOnUiThread(new Runnable() {
+                        Work.ui(new Runnable() {
                             public void run() {
                                 info("接口自测", rr + "\n\n地址 " + Bridge.urlLocal() + "\n口令 " + Bridge.pass());
                             }
@@ -1331,8 +1336,9 @@ public class Home extends Activity {
                 Work.run(new Runnable() {
                     public void run() {
                         String r;
+                        java.net.HttpURLConnection c = null;
                         try {
-                            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(Bridge.urlLocal() + "methods").openConnection();
+                            c = (java.net.HttpURLConnection) new java.net.URL(Bridge.urlLocal() + "methods").openConnection();
                             c.setConnectTimeout(3000);
                             c.setReadTimeout(3000);
                             c.setRequestProperty("Authorization", "Bearer " + Bridge.pass());
@@ -1347,9 +1353,13 @@ public class Home extends Activity {
                             r = new String(bo.toByteArray(), "UTF-8");
                         } catch (Throwable t) {
                             r = "拿不到：" + t;
+                        } finally {
+                            if (c != null) {
+                                c.disconnect();
+                            }
                         }
                         final String rr = r;
-                        runOnUiThread(new Runnable() {
+                        Work.ui(new Runnable() {
                             public void run() {
                                 info("可用方法", rr);
                             }

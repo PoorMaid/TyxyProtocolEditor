@@ -146,7 +146,7 @@ public class Locate {
         Work.run(new Runnable() {
             public void run() {
                 final int t = search(v);
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         show(a, v, t);
                     }
@@ -167,7 +167,7 @@ public class Locate {
                 }
                 final int c = n;
                 final boolean w = wide;
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         showText(a, txt, c, w);
                     }
@@ -426,7 +426,7 @@ public class Locate {
                 Mem.start(t, v, 0, 0, false);
                 waitDone();
                 final int n = Mem.addr.size();
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         if (n == 0) {
                             Panel.toast(Mem.name(t) + " 下没找到");
@@ -632,7 +632,7 @@ public class Locate {
             public void run() {
                 Mem.start(type, 0, 0, mode, true);
                 waitDone();
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         show(a, v, type);
                     }
@@ -649,7 +649,7 @@ public class Locate {
         Work.run(new Runnable() {
             public void run() {
                 final int n = Mem.strSearch(raw.trim(), false);
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         Panel.toast("字符串命中 " + n + " 处，去「内存」页看");
                         Panel.tab = Panel.T_MEM;

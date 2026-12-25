@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -61,7 +60,8 @@ public class Panel {
     static boolean termTickOn;
     static boolean termFollow = true;
     static boolean termTouch = false;
-    static final Handler H = new Handler(Looper.getMainLooper());
+    static boolean termManual = false;
+    static final Handler H = Work.H;
     static final StringBuilder logs = new StringBuilder();
 
     static EditText memV;
@@ -200,6 +200,7 @@ public class Panel {
         termTickOn = false;
         termFollow = true;
         termTouch = false;
+        termManual = false;
         sheet = null;
         body = null;
         ball = null;
@@ -2550,8 +2551,9 @@ public class Panel {
                 Work.run(new Runnable() {
                     public void run() {
                         String out;
+                        java.net.HttpURLConnection c = null;
                         try {
-                            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                            c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
                             c.setRequestProperty("Authorization", "Bearer " + Bridge.pass());
                             c.setConnectTimeout(4000);
                             c.setReadTimeout(4000);
@@ -2568,9 +2570,13 @@ public class Panel {
                             }
                         } catch (Throwable t) {
                             out = "请求失败 " + t;
+                        } finally {
+                            if (c != null) {
+                                c.disconnect();
+                            }
                         }
                         final String o1 = out.length() > 1200 ? out.substring(0, 1200) : out;
-                        act.runOnUiThread(new Runnable() {
+                        Work.ui(new Runnable() {
                             public void run() {
                                 info("接口自测", o1);
                             }
@@ -7082,7 +7088,7 @@ public class Panel {
                     return;
                 }
                 termLog.setText(Vm.log());
-                if (termSv != null && termFollow && !termTouch) {
+                if (termSv != null && termFollow && !termTouch && !termManual) {
                     int h = termSv.getChildCount() > 0 ? termSv.getChildAt(0).getHeight() : 0;
                     termSv.scrollTo(0, h);
                 }
@@ -8494,7 +8500,7 @@ static EditText trgName;
                 Work.run(new Runnable() {
                     public void run() {
                         final String r = Ocr.read();
-                        act.runOnUiThread(new Runnable() {
+                        Work.ui(new Runnable() {
                             public void run() {
                                 ask("识别结果", Ocr.url, r, new Done() {
                                     public void ok(String x) {
@@ -14116,7 +14122,7 @@ static EditText trgName;
         if (act == null) {
             return;
         }
-        act.runOnUiThread(new Runnable() {
+        Work.ui(new Runnable() {
             public void run() {
                 toast(s);
             }
@@ -14128,7 +14134,7 @@ static EditText trgName;
         if (a2 == null) {
             return;
         }
-        a2.runOnUiThread(new Runnable() {
+        Work.ui(new Runnable() {
             public void run() {
                 try {
                     android.widget.Toast.makeText(a2.getApplicationContext(), s, android.widget.Toast.LENGTH_SHORT).show();
@@ -14711,6 +14717,7 @@ static EditText trgName;
                 int a = e.getAction();
                 if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE) {
                     termTouch = true;
+                    termManual = true;
                 } else {
                     termTouch = false;
                 }
@@ -14725,7 +14732,11 @@ static EditText trgName;
                 }
                 int content = sv.getChildAt(0).getHeight();
                 int gap = content - y - sv.getHeight();
-                termFollow = gap <= dp(24);
+                boolean atBottom = gap <= dp(24);
+                termFollow = atBottom;
+                if (atBottom) {
+                    termManual = false;
+                }
             }
         });
         body.addView(termSv, new LinearLayout.LayoutParams(-1, dp(150)));

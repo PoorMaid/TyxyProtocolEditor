@@ -1664,7 +1664,7 @@ public class Api {
             Panel.tab = ti;
             Panel.show();
             try {
-                Panel.H.post(new Runnable() {
+                Work.ui(new Runnable() {
                     public void run() {
                         try {
                             Panel.render();
@@ -1905,7 +1905,7 @@ public class Api {
             if (p.has("tab")) {
                 Panel.tab = p.optInt("tab", 0);
                 try {
-                    Panel.H.post(new Runnable() {
+                    Work.ui(new Runnable() {
                         public void run() {
                             try {
                                 Panel.render();
