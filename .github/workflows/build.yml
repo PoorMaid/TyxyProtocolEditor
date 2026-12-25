@@ -1,0 +1,67 @@
+name: build-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release 标签（如 v12.84）
+        default: v12.84
+        required: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 工具链就位
+        run: |
+          set -e
+          chmod +x build/tools/bt/android-9/aapt \
+                  build/tools/bt/android-9/aapt2 \
+                  build/tools/bt/android-9/zipalign \
+                  build/tools/bt/android-9/dx \
+                  build/tools/bt/android-9/apksigner || true
+          java -version
+          python3 --version
+
+      - name: 构建触控特效
+        run: python3 fx/build.py
+
+      - name: 构建 32 位内核
+        run: python3 box32/build.py
+
+      - name: 构建主容器（64 位）
+        run: python3 box/build.py
+
+      - name: 汇总产物与校验值
+        run: |
+          set -e
+          mkdir -p out
+          cp *.apk out/
+          cd out
+          sha256sum *.apk > SHA256SUMS.txt
+          ls -lh
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          files: |
+            out/*.apk
+            out/SHA256SUMS.txt
+          fail_on_unmatched_files: true

@@ -1,0 +1,7 @@
+box/build/
+box32/build/
+fx/build/
+模块/build/
+**/cls/
+*.zip
+.DS_Store

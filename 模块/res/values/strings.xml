@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">田园蜥蜴辅助</string>
+    <string name="able_desc">免 root、免容器模式的入口：用它点屏幕、读界面文字、按文字点控件、返回主页。只在你打开这个服务时工作，随时可以在系统设置里关掉。</string>
+</resources>

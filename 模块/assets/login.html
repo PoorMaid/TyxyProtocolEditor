@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>蜥蜴 · 登录</title>
+<style>
+:root{
+  --bg:#070a0e; --fg:#e6eef7; --dim:#8ea0b6; --acc:#38e0a0; --acc2:#3aa8ff; --bad:#ff5c7a;
+  --glass:rgba(255,255,255,.055); --line:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:float 14s ease-in-out infinite}
+.o1{width:320px;height:320px;background:#12b886;left:-80px;top:-60px}
+.o2{width:280px;height:280px;background:#2b7fff;right:-90px;bottom:-40px;animation-delay:-6s}
+.o3{width:200px;height:200px;background:#8b5cf6;right:20%;top:-30%;animation-delay:-3s;opacity:.35}
+@keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(12px,-18px,0) scale(1.08)}}
+.card{
+  position:relative;z-index:2;width:min(360px,86vw);padding:28px 24px 22px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid var(--line);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);
+  animation:in .5s cubic-bezier(.2,.9,.2,1) both;
+}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#2ee6a8,#2b7fff);
+  display:grid;place-items:center;font-weight:800;color:#04120c;font-size:17px;box-shadow:0 6px 18px rgba(46,230,168,.35)}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+.sub{color:var(--dim);font-size:12.5px;margin:6px 0 20px}
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:7px}
+.inp{
+  width:100%;padding:14px 15px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.35);color:var(--fg);font-size:18px;letter-spacing:6px;text-align:center;outline:none;
+  transition:.22s;font-variant-numeric:tabular-nums;
+}
+.inp:focus{border-color:rgba(56,224,160,.55);background:rgba(0,0,0,.5);box-shadow:0 0 0 4px rgba(56,224,160,.10)}
+.btn{
+  width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(135deg,#2ee6a8,#22b8ff);color:#04120c;font-weight:700;font-size:15px;
+  transition:transform .12s,filter .2s;box-shadow:0 10px 26px rgba(34,184,255,.28)
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{filter:grayscale(.5) brightness(.8);cursor:default}
+.msg{margin-top:14px;font-size:12.5px;color:var(--bad);min-height:17px;text-align:center;transition:.2s}
+.foot{margin-top:18px;font-size:11px;color:#5d6c7d;text-align:center;line-height:1.7}
+.dots{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;box-shadow:0 0 8px var(--acc);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+</style></head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<form class="card" id="f" autocomplete="off">
+  <div class="logo"><div class="mark">蜥</div><h1>蜥蜴 · AI 接口</h1></div>
+  <div class="sub"><span class="dots"></span>本地服务已就绪，输入设备上设置的密码</div>
+  <label for="p">访问密码</label>
+  <input class="inp" id="p" name="p" type="password" inputmode="numeric" pattern="[0-9]*"
+         maxlength="32" placeholder="● ● ● ● ● ● ● ●" autofocus>
+  <button class="btn" id="go" type="submit">进 入</button>
+  <div class="msg" id="m"></div>
+  <div class="foot">密码只在本机校验，不会发到任何服务器<br>忘了密码：去模块面板「AI 接口」里点重置</div>
+</form>
+<script>
+(function(){
+  var f=document.getElementById('f'),p=document.getElementById('p'),
+      go=document.getElementById('go'),m=document.getElementById('m');
+  function say(t){m.textContent=t||'';}
+  function num(v){return (v||'').replace(/[^0-9]/g,'');}
+  p.addEventListener('input',function(){var v=num(p.value);if(v!==p.value)p.value=v;say('');});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=num(p.value);
+    if(v.length<4){say('至少 4 位数字');return;}
+    go.disabled=true;go.textContent='验证中…';
+    fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({p:v}),credentials:'same-origin'})
+      .then(function(r){return r.json().catch(function(){return {ok:false,error:'返回异常'};}).then(function(j){return {s:r.status,j:j};});})
+      .then(function(o){
+        if(o.j&&o.j.ok){ say(''); location.replace('/'); return; }
+        say(o.j&&o.j.error?o.j.error:('登录失败 '+(o.s||'')));
+        go.disabled=false;go.textContent='进 入';
+        p.select();
+      })
+      .catch(function(err){say('连不上：'+err.message);go.disabled=false;go.textContent='进 入';});
+  });
+})();
+</script>
+</body></html>

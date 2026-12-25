@@ -1,0 +1,95 @@
+package com.tyxy.box32;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+public class Perf {
+
+    static final Handler H = new Handler(Looper.getMainLooper());
+    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    static final CopyOnWriteArrayList<Runnable> CLEAN = new CopyOnWriteArrayList<Runnable>();
+
+    static {
+        BG.allowCoreThreadTimeOut(true);
+        IO.allowCoreThreadTimeOut(true);
+    }
+
+    public static void post(Runnable r) {
+        if (r != null) {
+            H.post(r);
+        }
+    }
+
+    public static void later(Runnable r, long ms) {
+        if (r != null) {
+            H.postDelayed(r, ms);
+        }
+    }
+
+    public static void bg(Runnable r) {
+        if (r == null) {
+            return;
+        }
+        try {
+            BG.execute(r);
+        } catch (Throwable t) {
+            new Thread(r).start();
+        }
+    }
+
+    public static void bg(Runnable r, String name) {
+        if (r == null) {
+            return;
+        }
+        final String n = name;
+        bg(new Runnable() {
+            public void run() {
+                if (n != null) {
+                    Thread.currentThread().setName(n);
+                }
+                r.run();
+            }
+        });
+    }
+
+    public static void io(Runnable r, String name) {
+        io(r);
+    }
+
+    public static void io(Runnable r) {
+        if (r == null) {
+            return;
+        }
+        try {
+            IO.execute(r);
+        } catch (Throwable t) {
+            new Thread(r).start();
+        }
+    }
+
+    public static void reg(Runnable r) {
+        if (r != null && !CLEAN.contains(r)) {
+            CLEAN.add(r);
+        }
+    }
+
+    public static void trim() {
+        for (int i = 0; i < CLEAN.size(); i++) {
+            try {
+                CLEAN.get(i).run();
+            } catch (Throwable t) {
+            }
+        }
+    }
+
+    public static String stat() {
+        return "后台 3 路 排队 " + BG.getQueue().size() + " 跑着 " + BG.getActiveCount()
+                + " · 单线程 排队 " + IO.getQueue().size() + " · 清理器 " + CLEAN.size();
+    }
+}
