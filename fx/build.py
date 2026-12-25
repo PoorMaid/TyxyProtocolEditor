@@ -34,6 +34,7 @@ def main():
         p = os.path.join(PROJ, "res", d)
         if os.path.isdir(p):
             shutil.copytree(p, os.path.join(root, "res", d), dirs_exist_ok=True)
+    os.makedirs(os.path.join(root, "res", "values"), exist_ok=True)
     open(os.path.join(root, "res/values/strings.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n</resources>\n' % LABEL)
     os.makedirs(os.path.join(root, "assets"))
