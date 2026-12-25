@@ -75,8 +75,7 @@ public class Packer {
             r.add(new String[]{"模块上下文", "FAIL", one(t)});
         }
         try {
-            android.content.Context c = Res.ctx();
-            self = c == null ? "" : c.getApplicationInfo().sourceDir;
+            self = Self.ownApkPath();
             File f = self == null ? null : new File(self);
             boolean ok = f != null && f.isFile() && f.canRead();
             r.add(new String[]{"自身安装包", ok ? "OK" : "FAIL", (self == null ? "取不到路径" : self + " · " + (f != null && f.exists() ? size(f.length()) : "不存在"))});
@@ -179,10 +178,9 @@ public class Packer {
         StringBuilder b = new StringBuilder();
         b.append("失败：").append(one(t)).append("\n\n");
         try {
-            android.content.Context c = Res.ctx();
-            String self = c == null ? "" : c.getApplicationInfo().sourceDir;
+            String self = Self.ownApkPath();
             File sf = self == null ? null : new File(self);
-            b.append("自身包：").append(self == null ? "取不到" : self).append("\n  存在=").append(sf != null && sf.exists()).append(" 可读=").append(sf != null && sf.canRead()).append("\n");
+            b.append("自身模块包：").append(self == null ? "取不到" : self).append("\n  存在=").append(sf != null && sf.exists()).append(" 可读=").append(sf != null && sf.canRead()).append("\n");
             File d = Cfg.DIR;
             b.append("工作目录：").append(d == null ? "null" : d.getAbsolutePath()).append("\n  存在=").append(d != null && d.exists()).append(" 可写=").append(d != null && d.canWrite()).append(" 剩余=").append(d == null ? "-" : free(d.getAbsolutePath())).append("\n");
             String od = "";
@@ -196,6 +194,7 @@ public class Packer {
             }
             boolean box = false;
             try {
+                android.content.Context c = Res.ctx();
                 box = Mode.isBox(c);
             } catch (Throwable t3) {
             }
@@ -363,10 +362,10 @@ public class Packer {
         if (Res.ctx() == null) {
             throw new RuntimeException("模块还没起来");
         }
-        String self = Res.ctx().getApplicationInfo().sourceDir;
-        tr("自身安装包 " + self);
+        String self = Self.ownApkPath();
+        tr("自身模块安装包 " + self);
         if (self == null || !new File(self).isFile()) {
-            throw new Err("找不到自己的安装包：" + self, null);
+            throw new Err("找不到辅助模块自己的安装包：" + self + "（打包基座必须是辅助自身模块，不是作用域应用）", null);
         }
         Pack.P pp = Pack.byId(packId);
         if (pp == null) {

@@ -156,4 +156,34 @@ public class Self {
         File legacy = new File(cacheDir(), "ga.p12");
         return legacy;
     }
+
+    public static String ownApkPath() {
+        String p = Env.apkPath();
+        if (p != null && new File(p).isFile()) {
+            return p;
+        }
+        try {
+            android.content.Context c = Res.ctx();
+            String pkg = Env.selfPkg();
+            if (c != null && pkg != null && pkg.length() > 0) {
+                android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(pkg, 0);
+                if (ai != null && ai.sourceDir != null && new File(ai.sourceDir).isFile()) {
+                    return ai.sourceDir;
+                }
+            }
+        } catch (Throwable t) {
+        }
+        try {
+            android.content.Context c = Res.ctx();
+            String pkg = Env.selfPkg();
+            if (c != null && c.getPackageName() != null && c.getPackageName().equals(pkg)) {
+                String s = c.getApplicationInfo().sourceDir;
+                if (s != null && new File(s).isFile()) {
+                    return s;
+                }
+            }
+        } catch (Throwable t) {
+        }
+        return null;
+    }
 }
