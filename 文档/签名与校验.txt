@@ -1,0 +1,543 @@
+签名
+====
+
+模块（src/ks.p12，别换，换了覆盖安装会失败）
+  key alias：ga
+  storepass / keypass：gapass
+  SHA-256：67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+容器（hz/ks.jks，别换）
+  keystore 口令：123456
+  key alias：k
+  key 口令：123456
+  有效期：至 2054-04-09
+  SHA-1：EE:82:9F:56:5B:11:C6:F4:CD:69:4F:E7:76:E6:50:BF:85:9D:30:D5
+  SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  CN：xy
+
+本轮交付校验（构建机实测，2026-12-20 · v12.55）
+=========================
+
+模块 田园蜥蜴辅助-v12.53.apk
+  版本 143 / 12.53 · 大小 927,114 B · md5 1daf764faf9ea7a8e776618dab73d40b
+  签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+32 位容器 田园蜥蜴容器32内核-v2.18.apk
+  版本 71 / 2.18 · 包名 top.niunaijun.blackboxa32 · 大小 7,818,342 B
+  md5 ecb3517ad7d80b067767a21220ec15d3
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  内嵌 辅助 12.53 / 特效 1.4 / 翻译 2.4
+
+主容器 蜥蜴免root修改器-v3.34.apk
+  版本 97 / 3.34 · 包名 top.niunaijun.blackboxa64 · 大小 14,761,123 B
+  md5 f8307be68895e3f54f817ee2128a7114
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  内嵌 assets/fz.apk=1daf764f…d40b（12.53）
+  内嵌 assets/kernel32.apk=ecb3517a…15d3（2.18）
+  内嵌 assets/tr.apk=dfa05b37…8a6a（2.4）
+
+特效 1.4 · 205,659 B · md5 31851192163cf1d40f8629d817d12a5e
+翻译原件 2.4 · 254,811 B · md5 dfa05b372bec61e54eff2c1a18bc8a6a
+
+===== v12.56（2026-12-20）=====
+
+32 容器 田园蜥蜴容器32内核-v2.19.apk
+  版本 72 / 2.19 · 包名 top.niunaijun.blackboxa32 · 大小 7,822,438 B
+  md5 b7115263a78f77ef4fc9e36f708e6e1b
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  内嵌 辅助 12.53 / 特效 1.4 / 翻译 2.4
+
+主容器 蜥蜴免root修改器-v3.35.apk
+  版本 98 / 3.35 · 包名 top.niunaijun.blackboxa64 · 大小 14,765,219 B
+  md5 86bc1fe4128f63c3ff5ee939559befec
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  内嵌 assets/fz.apk=1daf764f…d40b（12.53）
+  内嵌 assets/fx.apk=31851192…2a5e（1.4）
+  内嵌 assets/tr.apk=dfa05b37…8a6a（2.4）
+  内嵌 assets/kernel32.apk=b7115263…6e1b（2.19）
+
+模块 12.53 · 927,114 B · md5 1daf764faf9ea7a8e776618dab73d40b
+特效 1.4 · 205,659 B · md5 31851192163cf1d40f8629d817d12a5e
+翻译 2.4 · 254,811 B · md5 dfa05b372bec61e54eff2c1a18bc8a6a
+
+===== v12.57（2026-12-20 晚）=====
+
+32 容器 田园蜥蜴容器32内核-v2.20.apk
+  版本 73 / 2.20 · 包名 top.niunaijun.blackboxa32 · 大小 7,826,534 B
+  md5 3d623635dfd3bed962d56c77b777cc4e
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  内嵌 辅助 12.55 / 特效 1.4 / 翻译 2.4
+
+主容器 蜥蜴免root修改器-v3.36.apk
+  版本 99 / 3.36 · 包名 top.niunaijun.blackboxa64 · 大小 14,769,315 B
+  md5 1dfcee5b79208f655db733daed63de1f
+  签名 SHA256 同上
+  内嵌 fz=d7a9f7dc…9516（12.55）/ fx=31851192…2a5e（1.4）/ tr=dfa05b37…8a6a（2.4）/ kernel32=3d623635…cc4e（2.20）
+
+辅助模块 12.55 · 145 · 931,210 B · md5 d7a9f7dc67d84c24b5691fee9f139516
+  签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+  官网 nobady.bbroot.com（关于页可点）
+
+===== v12.58（2026-12-20 深夜）=====
+
+32 容器 田园蜥蜴容器32内核-v2.21.apk
+  版本 74 / 2.21 · 包名 top.niunaijun.blackboxa32 · 大小 7,830,630 B
+  md5 db80418fb7c6ea11936681f4746dc0c3
+  内嵌 辅助 12.56(e04cb652…13d0) / 特效 1.4(31851192…2a5e) / 翻译 2.4(dfa05b37…8a6a)
+
+主容器 蜥蜴免root修改器-v3.37.apk
+  版本 100 / 3.37 · 包名 top.niunaijun.blackboxa64 · 大小 14,773,411 B
+  md5 2727717606e1e5d43b4c6a28bc5d6d81
+  内嵌 fz=e04cb652…13d0 / fx=31851192…2a5e / tr=dfa05b37…8a6a / kernel32=db80418f…c0c3
+  签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+辅助模块 12.56 · 146 · 931,210 B · md5 e04cb652560cc32bcb73922c633413d0
+  签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+  新增：探活只认前台、宿主离开关面板
+
+
+===== v12.59（主容器 3.38 / 32 容器 2.22 / 模块 12.56 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.38.apk  14,777,507 B  md5 a1dae26320910431d9e6c5d921267267
+  内嵌 fz.apk e04cb652560cc32bcb73922c633413d0 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 692d58d3521009102e79a5776f074b95
+田园蜥蜴容器32内核-v2.22.apk  7,830,630 B  md5 692d58d3521009102e79a5776f074b95
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+===== v12.60（主容器 3.39 / 32 容器 2.23 / 模块 12.56 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.39.apk  14,785,699 B  md5 d6baa44c48136241f1b3b40088555f50
+  内嵌 fz.apk e04cb652560cc32bcb73922c633413d0 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 7562747f6ec26965aa616b7c0ac40a30
+田园蜥蜴容器32内核-v2.23.apk  7,847,014 B  md5 7562747f6ec26965aa616b7c0ac40a30
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+===== v12.61（主容器 3.40 / 32 容器 2.24 / 模块 12.56 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.40.apk  14,793,891 B  md5 286f3c6af2830c9d1344f609df4e5888
+  内嵌 fz.apk e04cb652560cc32bcb73922c633413d0 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 02021bd81e9d7c7c64fe1521e9353850
+田园蜥蜴容器32内核-v2.24.apk  7,851,110 B  md5 02021bd81e9d7c7c64fe1521e9353850
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+常驻守护：keep 键（两端共用），32 的 guard 键保留给"目标应用自动拉回"
+
+===== v12.62（主容器 3.41 / 32 容器 2.25 / 模块 12.56 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.41.apk  14,797,987 B  md5 c1909fb3b3611c48df407ad16a129e4d
+  内嵌 fz.apk e04cb652560cc32bcb73922c633413d0 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk cea0103d3b9abe6dc856f3cc952cfce8
+田园蜥蜴容器32内核-v2.25.apk  7,859,302 B  md5 cea0103d3b9abe6dc856f3cc952cfce8
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+===== v12.63（主容器 3.42 / 32 容器 2.26 / 模块 12.57 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.42.apk  14,814,371 B  md5 1441d847d285b4335b02df165bba96e6  versionCode 105 / versionName 3.42
+  内嵌 fz.apk 6a54b6c68e60e8af7730387ece41a8a4 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 8235fe28b48ea7f9c6c007f005e4c97c
+田园蜥蜴容器32内核-v2.26.apk  7,867,494 B  md5 8235fe28b48ea7f9c6c007f005e4c97c  versionCode 79 / versionName 2.26
+田园蜥蜴辅助-v12.57.apk  931,210 B  md5 6a54b6c68e60e8af7730387ece41a8a4  versionCode 147 / versionName 12.57
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+模块签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+核验：unzip -p 蜥蜴免root修改器-v3.42.apk assets/kernel32.apk | md5sum 必须等于 8235fe28b48ea7f9c6c007f005e4c97c
+
+===== v12.64（主容器 3.43 / 32 容器 2.27 / 模块 12.58 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.43.apk  14,818,467 B  md5 ad0a8908829dfb54e8f48d79aea5b18b  versionCode 106 / versionName 3.43
+  内嵌 fz.apk e84275da9ddb1d2f6d9002fb71993b68 / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 437864a24b325c81582fcb5ce2aca472
+田园蜥蜴容器32内核-v2.27.apk  7,867,494 B  md5 437864a24b325c81582fcb5ce2aca472  versionCode 80 / versionName 2.27
+田园蜥蜴辅助-v12.58.apk  931,210 B  md5 e84275da9ddb1d2f6d9002fb71993b68  versionCode 148 / versionName 12.58
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+模块签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+核验：unzip -p 蜥蜴免root修改器-v3.43.apk assets/kernel32.apk | md5sum 必须等于 437864a24b325c81582fcb5ce2aca472
+
+===== v12.65（主容器 3.44 / 32 容器 2.28 / 模块 12.59 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.44.apk  14,830,755 B  md5 56da391ef2cf07d549d1874885e0ab87  versionCode 107 / versionName 3.44
+  内嵌 fz.apk 3267dcfb5d8c5b5d829925bec36b306d / fx.apk 31851192163cf1d40f8629d817d12a5e
+        tr.apk dfa05b372bec61e54eff2c1a18bc8a6a / kernel32.apk 9b4c2b7f59b4a01b81bdab16a3e2b93c
+田园蜥蜴容器32内核-v2.28.apk  7,883,878 B  md5 9b4c2b7f59b4a01b81bdab16a3e2b93c  versionCode 81 / versionName 2.28
+  内嵌 fz.apk 3267dcfb5d8c5b5d829925bec36b306d
+田园蜥蜴辅助-v12.59.apk  935,306 B  md5 3267dcfb5d8c5b5d829925bec36b306d  versionCode 149 / versionName 12.59
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+模块签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+核验：unzip -p 蜥蜴免root修改器-v3.44.apk assets/kernel32.apk | md5sum 必须等于 9b4c2b7f59b4a01b81bdab16a3e2b93c
+      unzip -p 蜥蜴免root修改器-v3.44.apk assets/fz.apk | md5sum 必须等于 3267dcfb5d8c5b5d829925bec36b306d
+
+===== v12.66（主容器 3.45 / 32 容器 2.29 / 模块 12.60 / 特效 1.4 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.45.apk  14,838,947 B  md5 f7dfacbdf7358839d83f2c19ea11a8f8  versionCode 108 / versionName 3.45
+  内嵌 fz.apk 82193e2f21549abbb242dfdfe89df5d5 / kernel32.apk 652fc3bc03636e0325d8ddd5c7214fe3
+        fx.apk 31851192163cf1d40f8629d817d12a5e / tr.apk dfa05b372bec61e54eff2c1a18bc8a6a
+田园蜥蜴容器32内核-v2.29.apk  7,887,974 B  md5 652fc3bc03636e0325d8ddd5c7214fe3  versionCode 82 / versionName 2.29
+  内嵌 fz.apk 82193e2f21549abbb242dfdfe89df5d5
+田园蜥蜴辅助-v12.60.apk  935,306 B  md5 82193e2f21549abbb242dfdfe89df5d5  versionCode 150 / versionName 12.60
+两包签名 SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+模块签名 SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+核验：unzip -p 蜥蜴免root修改器-v3.45.apk assets/kernel32.apk | md5sum 必须等于 652fc3bc03636e0325d8ddd5c7214fe3
+      unzip -p 蜥蜴免root修改器-v3.45.apk assets/fz.apk | md5sum 必须等于 82193e2f21549abbb242dfdfe89df5d5
+
+===== v12.67（主容器 3.46 / 32 容器 2.30 / 模块 12.61 / 特效 1.5 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.46.apk        14,863,523 B  md5 63bd4709e1169476c1de7de131ddda8f  (109/3.46)
+田园蜥蜴容器32内核-v2.30.apk       7,896,166 B  md5 0c11d8a73794f4b503d1ba6ebba2a7e0  (83/2.30)
+田园蜥蜴辅助-v12.61.apk             935,306 B  md5 6463e68e8be8310d4ec58c41ed08ce13  (151/12.61)
+田园蜥蜴触控特效-v1.5.apk           205,659 B  md5 629c0205e80c0b72ff63d9d30a0cf37d  (6/1.5)
+田园蜥蜴翻译模块-v2.4.apk           254,811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a  (2.4，无源码，保持官方最新)
+
+签名：
+  容器（top.niunaijun.blackboxa64 / blackboxa32）
+    SHA256 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  模块（com.tyxy.ga）
+    SHA256 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+内嵌比对（unzip -p <容器> assets/<x> | md5sum）：
+  主容器 3.46  assets/fz.apk       = 6463e68e8be8310d4ec58c41ed08ce13  (= 辅助 12.61)  ✔
+  主容器 3.46  assets/fx.apk       = 629c0205e80c0b72ff63d9d30a0cf37d  (= 特效 1.5)    ✔
+  主容器 3.46  assets/tr.apk       = dfa05b372bec61e54eff2c1a18bc8a6a  (= 翻译 2.4)    ✔
+  主容器 3.46  assets/kernel32.apk = 0c11d8a73794f4b503d1ba6ebba2a7e0  (= 32 内核 2.30) ✔
+  32 内核 2.30 assets/fz.apk       = 6463e68e8be8310d4ec58c41ed08ce13  ✔
+  32 内核 2.30 assets/fx.apk       = 629c0205e80c0b72ff63d9d30a0cf37d  ✔
+  32 内核 2.30 assets/tr.apk       = dfa05b372bec61e54eff2c1a18bc8a6a  ✔
+  （32 内核自身即 kernel32，故其 assets 内不含 kernel32.apk）
+
+dex 抽验：
+  主容器 3.46：只装这一个 / 分组管理 / 最近搜过 / 设分组 / 未分组 / 清理失效分组  全在
+  32 内核 2.30：最近打开 / 分组管理 / 未分组 / 最近搜过 / 设分组 / 「再显示 」    全在
+  辅助 12.61：钩子： / 内存： / 堆                                              全在
+  特效 1.5：手指光点 / 长按蓄力 / 小一点                                          全在
+
+===== v12.68（主容器 3.47 / 32 容器 2.31 / 模块 12.62 / 特效 1.6 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.47.apk        14,875,811 B  md5 7e570be17767e68bbb3c0fda316801ad  (110/3.47)
+田园蜥蜴容器32内核-v2.31.apk       7,908,454 B  md5 388537a2fba38c3b250780ba7c68f5ab  (84/2.31)
+田园蜥蜴辅助-v12.62.apk             935,306 B  md5 e20bee66eff8657433001cfdd6416d15  (152/12.62)
+田园蜥蜴触控特效-v1.6.apk           209,755 B  md5 73d50d182730ff9af24357a20cddcf88  (7/1.6)
+田园蜥蜴翻译模块-v2.4.apk           254,811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a  (2.4，无源码，保持官方最新)
+
+签名：与上一版一致
+  容器 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  模块 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+内嵌比对：
+  主容器 3.47 fz=e20bee66…  fx=73d50d18…  tr=dfa05b37…  kernel32=388537a2…  全等于单独发布的包 ✔
+  32 内核 2.31 fz/fx/tr 同上 ✔（自身即 kernel32，assets 内不含 kernel32.apk）
+
+dex 抽验：
+  64：最近变更 / 设分组 / 取消分组 / 全选这一组 / 上移 / change.log / groups-backup.txt  全在
+  32：管理分组 / 清理失效分组 / 最近变更 / 上移 / change.log                          全在
+  特效：不生效的应用 / 这些应用不画触控特效                                              全在
+  模块：失败点： / 钩子：                                                              全在
+
+===== v12.69（主容器 3.48 / 32 容器 2.32 / 模块 12.63 / 特效 1.7 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.48.apk                 14,892,195 B  md5 bcf2b596b58d1edce27a9892b1e30407  (111/3.48)
+田园蜥蜴容器32内核-v2.32.apk                  7,920,742 B  md5 0cdbdf006a38d5f3e059405ac215a9a6  (85/2.32)
+田园蜥蜴辅助-v12.63.apk                       935,306 B  md5 65add8e6d1384385e15ccd734dada517  (153/12.63)
+田园蜥蜴触控特效-v1.7.apk                       213,851 B  md5 3d9adc8d46b4e7a5e8e42db1df6790cc  (8/1.7)
+田园蜥蜴翻译模块-v2.4.apk                       254,811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a  (None/2.4)
+
+签名：与上一版一致
+  容器 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  模块 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+内嵌比对：
+  主容器 3.48 fz/fx/tr/kernel32 四个 assets 的 md5 与单独发布的包逐个相同 ✔
+  32 内核 2.32 fz/fx/tr 同上 ✔（自身即 kernel32，assets 内不含 kernel32.apk）
+
+dex 抽验：
+  64：作用域模板 / 复制一份（另起名）/ 清理已卸载的包 / config-tpl.zip            全在
+  32：作用域模板 / 从当前注入作用域存为模板 / 复制一份（另起名）                    全在
+  特效：从已装应用挑 / 不画特效的应用                                              全在
+  模块：失败点： / 钩子：                                                          全在
+
+===== v12.70（主容器 3.49 / 32 容器 2.33 / 模块 12.63 / 特效 1.7 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.49.apk                 14,904,483 B  md5 35be1d2b2331e44dda43208cf5f02b67  (112/3.49)
+田园蜥蜴容器32内核-v2.33.apk                  7,924,838 B  md5 d7ebcba84c47e0a879454e11cd6eca0a  (86/2.33)
+田园蜥蜴辅助-v12.63.apk                       935,306 B  md5 65add8e6d1384385e15ccd734dada517  (153/12.63)
+田园蜥蜴触控特效-v1.7.apk                       213,851 B  md5 3d9adc8d46b4e7a5e8e42db1df6790cc  (8/1.7)
+田园蜥蜴翻译模块-v2.4.apk                       254,811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a  (-/2.4)
+
+签名：与上一版一致
+  容器 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  模块 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+内嵌比对：
+  主容器 3.49 fz/fx/tr/kernel32 四个 assets md5 与单独发布的包逐个相同 ✔
+  32 内核 2.33 fz/fx/tr 同上 ✔（自身即 kernel32，assets 内不含 kernel32.apk）
+
+dex 抽验：
+  64：撤销上次套用 / 新装应用按模板勾 / 注入失败汇总 / 确定替换？ / 跟随开关     全在
+  32：撤销上次套用 / 清理已卸载的包                                              全在
+  特效：从已装应用挑 / 不画特效的应用                                            全在
+  模块：失败点： / 钩子：                                                        全在
+
+本轮重点修复：作用域记录同时存在 `包名@用户id` 与纯 `包名` 两种写法，判定/增删统一经 tokPkg/hasPkg/dropPkg。
+
+===== v12.71（主容器 3.50 / 32 容器 2.34 / 模块 12.64 / 特效 1.8 / 翻译 2.4）=====
+蜥蜴免root修改器-v3.50.apk                 14,916,771 B  md5 cc3d46e8e619363e8a55df79db409a0e  (113/3.50)
+田园蜥蜴容器32内核-v2.34.apk                  7,928,934 B  md5 d3dc416cc112a1018cff661c6e5ed43d  (87/2.34)
+田园蜥蜴辅助-v12.64.apk                       935,306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389  (154/12.64)
+田园蜥蜴触控特效-v1.8.apk                       213,851 B  md5 878628ccc92058aef5046191ddadd4ce  (9/1.8)
+田园蜥蜴翻译模块-v2.4.apk                       254,811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a  (-/2.4)
+
+签名：与上一版一致
+  容器 45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+  模块 67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+内嵌比对：
+  主容器 3.50 fz/fx/tr/kernel32 四个 assets md5 与单独发布的包逐个相同 ✔
+  32 内核 2.34 fz/fx/tr 同上 ✔（自身即 kernel32，assets 内不含 kernel32.apk）
+
+dex 抽验：
+  64：动态 · 跟着分组 / 存成动态模板 / 看这个应用的完整启动日志 / 注入失败汇总   全在
+  32：把当前分组存成动态模板 / 注入失败汇总 / 撤销上次套用                     全在
+  特效：清理排除名单里已卸载的 / 从已装应用挑                                   全在
+  模块：作用域指纹 / 失败点： / 钩子：                                          全在
+
+本轮新增约定：模板第一行 `@grp=组名` 表示动态模板；日志相关统一走 Logs（64）。
+
+[v12.72]
+主容器 蜥蜴免root修改器-v3.51.apk   14924963 B  md5 855025fb259f3ea5656e4bc802e69abb
+32内核 田园蜥蜴容器32内核-v2.35.apk   7928934 B  md5 d05edaabd4061e11ecdf88981d7c630e
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（官方最新，无源码）
+
+签名 SHA-256（容器 / 32 / 特效同证书）
+45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+模块证书 SHA-256
+67:D7:71:6A:01:1B:82:69:63:9F:2C:A9:F7:B3:56:FF:A0:E0:27:19:D7:CE:85:72:45:2A:75:FF:D5:31:B6:33
+
+主容器内嵌资产（解包 assets/ 后逐个比对）
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  d05edaabd4061e11ecdf88981d7c630e
+
+dex 抽验（应全部命中）
+作用域对齐 / 就这样套用 / 三个模块都取交集 / 套用前确认 / 上面只列前 / 共     （64，classes3.dex）
+确定替换？ / 取消注入 / 撤销上次套用                                     （32，classes3.dex）
+
+[v12.73]
+主容器 蜥蜴免root修改器-v3.52.apk   14933155 B  md5 d167b733ae152694563a7d8dc3a7013f
+32内核 田园蜥蜴容器32内核-v2.36.apk   7933030 B  md5 3d7d567928cc099e8339e1b3c8bcd77e
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  3d7d567928cc099e8339e1b3c8bcd77e
+
+dex 抽验
+归属与反查 / 在哪些模板里 / 三个模块一起 / 还能再退 / 作用域对齐          （64，classes3.dex）
+在哪些模板里 / 可退 / 动态 / 撤销上次套用                                （32，classes3.dex）
+
+撤销键格式（排查时用）
+64：undo_com.tyxy.ga_1..3 / undoAt_com.tyxy.ga_1..3（三个模块各一套）
+32：undo32_1..3 / undo32At_1..3
+旧键 undo_<mp> / undo_<mp>At / undo32 / undo32At 只在迁移时读一次
+
+[v12.74]
+主容器 蜥蜴免root修改器-v3.53.apk   14949539 B  md5 f67d0bc3b81ff8e60d4a7ba09eeb8263
+32内核 田园蜥蜴容器32内核-v2.37.apk   7941222 B  md5 572a3465b175f9d9a9e40b9e6b5b2384
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  572a3465b175f9d9a9e40b9e6b5b2384
+
+dex 抽验
+作用域变更历史 / 恢复到这时候的名单 / config-hist.zip / 清空历史      （64，classes3.dex）
+作用域变更历史 / 回滚到 / 恢复到这时候                                 （32，classes3.dex）
+
+历史文件
+LizardBox/hist/index.txt   ts|mp|act|add|rem|filename
+LizardBox/hist/<ts>-<mp>.txt   [after] 名单 / [before] 名单
+上限 40 条，超限自动删最老（连文件）
+
+[v12.75]
+主容器 蜥蜴免root修改器-v3.54.apk   14957731 B  md5 2a1fb6c140579b5aa5aaea794ba2d81f
+32内核 田园蜥蜴容器32内核-v2.37.apk   7941222 B  md5 572a3465b175f9d9a9e40b9e6b5b2384（本轮未重编）
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  572a3465b175f9d9a9e40b9e6b5b2384
+
+dex 抽验
+一致性巡检 / 修这一类 / 能自动修的全修了 / 动态模板的分组没了 / 复制巡检报告   （64，classes3.dex）
+
+[v12.76]
+主容器 蜥蜴免root修改器-v3.55.apk   14974115 B  md5 eb0dff4f3724bbbf872366f3e3623a37
+32内核 田园蜥蜴容器32内核-v2.38.apk   7945318 B  md5 4bee5dad006e1b99f706cfbb3465bf42
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  4bee5dad006e1b99f706cfbb3465bf42
+
+dex 抽验
+作用域生效验证 / 勾了但被拦住 / 没勾却进去了 / 专属作用域文件接管 / 这个应用的启动日志   （64，classes3.dex）
+作用域生效验证 / 勾了但被拦住 / 没勾却进去了                                            （32，classes3.dex）
+
+[v12.77]
+主容器 蜥蜴免root修改器-v3.56.apk   15015075 B  md5 e136da27d7fbe45d5fd0a176905fc3c3
+32内核 田园蜥蜴容器32内核-v2.39.apk   7957606 B  md5 34f7a205c0269eee4af2c41ebc722701
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  34f7a205c0269eee4af2c41ebc722701
+
+dex 抽验
+诊断单 / 批量诊断 / 两处说法不一致 / 下一步 / 存成文件              （64，classes3.dex）
+Lcom/tyxy/box/Own; / Lcom/tyxy/box/Dx;                              （64，classes3.dex）
+诊断单 / 批量诊断 / 两处说法不一致                                   （32，classes3.dex）
+
+[v12.78]
+主容器 蜥蜴免root修改器-v3.57.apk   15015075 B  md5 7c0348237d2c8690ab6af8c14b3fcd2b
+32内核 田园蜥蜴容器32内核-v2.40.apk   7957606 B  md5 be0a30ed23d0c6346576f02bc4f41b0f
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  be0a30ed23d0c6346576f02bc4f41b0f
+
+dex 抽验
+批量取证读 ui.txt / 专属文件改动记历史 / 诊断单按包留档              （64，classes3.dex）
+专属文件原子写 / Hist32.rec 专属分支                              （32，classes3.dex）
+
+[v12.79]
+主容器 蜥蜴免root修改器-v3.58.apk   15015075 B  md5 739ec1edf09916f4c11e92a33165fd23
+32内核 田园蜥蜴容器32内核-v2.41.apk   7957606 B  md5 8bc48364824ffb33f494781be9cc0ba7
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  8bc48364824ffb33f494781be9cc0ba7
+
+dex 抽验
+Io.writeAtomic / Io.u8 / 历史孤儿清理 / Perf.bg 命名线程              （64，classes3.dex）
+Io.writeAtomic / Hist32 原子写 / 配置写走 Io                        （32，classes3.dex）
+
+[v12.80]
+主容器 蜥蜴免root修改器-v3.59.apk   15019171 B  md5 40ca4178c49cbb0f689147b9cb1c0cd1
+32内核 田园蜥蜴容器32内核-v2.42.apk   7957606 B  md5 dbe31f2b3acc3e1032598f020fac4a1e
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  dbe31f2b3acc3e1032598f020fac4a1e
+
+dex 抽验
+Io.readTextAll / Io.copyFile / Io.writeText / CopyOnWriteArrayList    （64）
+Io.readTextAll / Io.copyFile / ConcurrentHashMap                    （32）
+
+[v12.81]
+主容器 蜥蜴免root修改器-v3.60.apk   15015075 B  md5 2e46fb8d0c624b445564dfe1d539d601
+32内核 田园蜥蜴容器32内核-v2.43.apk   7957606 B  md5 76ad6a458ed2f23bae9cb5587cee8bd5
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  76ad6a458ed2f23bae9cb5587cee8bd5
+
+dex 抽验
+Grp synchronized 读方法 / AVC ConcurrentHashMap / Io.u8                    （64）
+Grp synchronized 读方法 / AVC ConcurrentHashMap / Io.copy               （32）
+
+[v12.82]
+主容器 蜥蜴免root修改器-v3.61.apk   15019171 B  md5 d184b08850980d2450fd6f95f67c9793  (124/3.61)
+32内核 田园蜥蜴容器32内核-v2.44.apk   7957606 B  md5 8b2f137cd26ab67a50c62accc523dc3f  (97/2.44)
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  8b2f137cd26ab67a50c62accc523dc3f
+
+dex 抽验
+scrollTop / installedInAnyUser / appVC / secBody                       （64，classes3.dex）
+installedInAnyUser / appVC / users                                     （32，classes3.dex）
+
+[v12.83]
+主容器 蜥蜴免root修改器-v3.62.apk   15019171 B  md5 0c842cc365e036bf80786cf5d02ed040  (125/3.62)
+32内核 田园蜥蜴容器32内核-v2.44.apk   7957606 B  md5 8b2f137cd26ab67a50c62accc523dc3f  (97/2.44，沿用未重编)
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改）
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  md5 878628ccc92058aef5046191ddadd4ce（未改）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
+
+主容器内嵌资产
+fz.apk        a2d2fa3d590ac1fa37a4da8f24621389
+fx.apk        878628ccc92058aef5046191ddadd4ce
+tr.apk        dfa05b372bec61e54eff2c1a18bc8a6a
+kernel32.apk  8b2f137cd26ab67a50c62accc523dc3f
+
+dex 抽验
+openModPage / secBody / scrollTop                                      （64，classes3.dex）
+
+[v12.84]（GitHub Actions 云端构建，Release v12.84）
+主容器 蜥蜴免root修改器-v3.63.apk   15027363 B  sha256 1a128c77efe98b8fb6025ffc4e79adb459139999a27c0b6d4a324fa57fb536ca  (126/3.63)
+32内核 田园蜥蜴容器32内核-v2.44.apk  7957606 B  sha256 a424e662fda8338b8d045675bbd10c2221faf3d777dc1b57e2b73011675f5828  (97/2.44)
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  sha256 03404661cce99ad36dda279d2739ac7273e1b9be12ad4d9a2c96958f1a594c5f  (9/1.8)
+辅助   田园蜥蜴辅助-v12.64.apk        935306 B  md5 a2d2fa3d590ac1fa37a4da8f24621389（未改，内嵌）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改，内嵌）
+
+[v12.85]（GitHub Actions 云端构建，Release v12.85）
+主容器 蜥蜴免root修改器-v3.64.apk   15031459 B  sha256 9d1a83d4de423c7459e4efa302bc1717d9f411bb72899c452945812d837f31ab  (127/3.64)
+32内核 田园蜥蜴容器32内核-v2.44.apk  7961702 B  sha256 7d816c3ff8a036796bd6acb640d58f8f1202764058b77a2c0f8eb3a617c465c0  (97/2.44)
+特效   田园蜥蜴触控特效-v1.8.apk      213851 B  sha256 c5a686e51e8002838e4a65e84f884dcfc2e630c2f83844c66cfb005d3986a74d  (9/1.8)
+辅助   田园蜥蜴辅助-v12.65.apk        939402 B  md5 8440bc239e28de45c7c684ec415a18e3（内嵌主容器）
+翻译   田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改，内嵌）
+
+签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
