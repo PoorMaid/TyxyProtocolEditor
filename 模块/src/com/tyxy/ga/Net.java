@@ -49,6 +49,7 @@ public class Net {
     public static boolean udpOn = true;
     public static int frame = 0;
     static final java.util.HashMap<Object, byte[]> PEND = new java.util.HashMap<Object, byte[]>();
+    static final int PEND_MAX = 64;
     static Hit lastSent;
     public static final ArrayList<Hit> HITS = new ArrayList<Hit>();
     public static final ArrayList<String> DNS = new ArrayList<String>();
@@ -952,6 +953,19 @@ public class Net {
         return r;
     }
 
+    static void pend(Object sock, byte[] rest) {
+        synchronized (PEND) {
+            if (rest == null || rest.length == 0) {
+                PEND.remove(sock);
+                return;
+            }
+            if (PEND.size() > PEND_MAX) {
+                PEND.clear();
+            }
+            PEND.put(sock, rest);
+        }
+    }
+
     static void frameOut(OutputStream o, Object sock, byte[] b, int off, int len) throws IOException {
         byte[] p = concat(PEND.get(sock), b, off, len);
         if (frame == 5) {
@@ -964,7 +978,7 @@ public class Net {
                     st = i + 1;
                 }
             }
-            PEND.put(sock, cut(p, st));
+            pend(sock, cut(p, st));
             return;
         }
         int h = hdr();
@@ -990,7 +1004,7 @@ public class Net {
             o.write(rest, 0, rest.length);
             rest = new byte[0];
         }
-        PEND.put(sock, rest);
+        pend(sock, rest);
     }
 
     static void sendFrame(OutputStream o, Object sock, byte[] fr) throws IOException {

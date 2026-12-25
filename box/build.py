@@ -12,7 +12,7 @@ APKTOOL = os.path.join(TOOLS, "apktool.jar")
 KS = os.path.join(ROOT, "hz/ks.jks")
 
 BASE = os.path.join(SHARE, "base64.apk")
-OUT = "蜥蜴免root修改器-v3.70.apk"
+OUT = "蜥蜴免root修改器-v3.71.apk"
 
 
 def sh(cmd):
@@ -73,7 +73,7 @@ def main():
         s = s.replace('<activity android:name="com.tyxy.box.Box"',
                       '<receiver android:name="com.tyxy.box.KRes" android:exported="false"/>\n        <receiver android:name="com.tyxy.box.BootRcv" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED"/>\n                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>\n            </intent-filter>\n        </receiver>\n        <service android:name="com.tyxy.box.Ball" android:exported="false"/>\n        <service android:name="com.tyxy.box.Guard" android:exported="false"/>\n        <provider android:name="com.tyxy.box.ApkProv" android:authorities="com.tyxy.box.apk" android:exported="false" android:grantUriPermissions="true"/>\n        <activity android:name="com.tyxy.box.Box"', 1)
     s = s.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="29"',
-                  '<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="133" android:versionName="3.70" android:compileSdkVersion="29"', 1)
+                  '<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="134" android:versionName="3.71" android:compileSdkVersion="29"', 1)
     if "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" not in s:
         s = s.replace('<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>',
                       '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>\n'
