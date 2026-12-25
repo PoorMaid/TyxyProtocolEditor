@@ -116,12 +116,16 @@ public class Packer {
             r.add(new String[]{"工作目录", "FAIL", one(t)});
         }
         try {
+            byte[] pk8 = readAsset("ga.key");
+            byte[] cer = readAsset("ga.cer");
             byte[] p12 = readAsset("ga.p12");
             String how;
-            if (p12 != null && p12.length > 0) {
-                how = "包内 ga.p12 · " + size(p12.length);
+            if (pk8 != null && pk8.length > 0 && cer != null && cer.length > 0) {
+                Sign.loadKeyDer(pk8, cer);
+                how = "DER 直读 · ga.key " + size(pk8.length) + " + ga.cer " + size(cer.length);
+            } else if (p12 != null && p12.length > 0) {
                 Sign.loadKey(p12, "ga", "gapass");
-                how = how + " · 能解开";
+                how = "包内 ga.p12 · " + size(p12.length) + " · 能解开";
             } else {
                 File lf = Self.ownKeyFile();
                 if (lf.isFile()) {
@@ -131,7 +135,7 @@ public class Packer {
                     how = "自身包和数据目录都没有，重装辅助模块";
                 }
             }
-            boolean ok = how.indexOf("能解开") >= 0;
+            boolean ok = how.indexOf("能解开") >= 0 || how.indexOf("DER") >= 0;
             r.add(new String[]{"签名密钥", ok ? "OK" : "FAIL", how});
         } catch (Throwable t) {
             r.add(new String[]{"签名密钥", "FAIL", one(t)});
@@ -392,9 +396,18 @@ public class Packer {
         cfg.append("\"hide\": ").append(hide ? 1 : 0).append(", ");
         cfg.append("\"ver\": \"").append(verName).append("\"}");
         ex.put("assets/seed.cfg", cfg.toString().getBytes("UTF-8"));
+        byte[] pk8 = readAsset("ga.key");
+        byte[] cer = readAsset("ga.cer");
         byte[] p12 = readAsset("ga.p12");
         Sign.Key k;
-        if (p12 != null) {
+        if (pk8 != null && pk8.length > 0 && cer != null && cer.length > 0) {
+            k = Sign.loadKeyDer(pk8, cer);
+            ex.put("assets/ga.key", pk8);
+            ex.put("assets/ga.cer", cer);
+            if (p12 != null) {
+                ex.put("assets/ga.p12", p12);
+            }
+        } else if (p12 != null) {
             k = Sign.loadKey(p12, "ga", "gapass");
             ex.put("assets/ga.p12", p12);
         } else {

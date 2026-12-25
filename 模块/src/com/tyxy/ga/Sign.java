@@ -1,5 +1,6 @@
 package com.tyxy.ga;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -7,12 +8,15 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
+import java.security.KeyFactory;
 import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.Signature;
 import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.zip.ZipEntry;
@@ -105,6 +109,41 @@ public class Sign {
         }
         k.cert = (X509Certificate) c;
         return k;
+    }
+
+    public static Key loadKeyDer(byte[] pk8, byte[] cer) throws Throwable {
+        if (pk8 == null || pk8.length == 0 || cer == null || cer.length == 0) {
+            throw new RuntimeException("DER 密钥或证书为空");
+        }
+        KeyFactory kf = KeyFactory.getInstance("RSA");
+        PrivateKey pk = kf.generatePrivate(new PKCS8EncodedKeySpec(pk8));
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate x = (X509Certificate) cf.generateCertificate(new ByteArrayInputStream(cer));
+        Key k = new Key();
+        k.pk = pk;
+        k.cert = x;
+        return k;
+    }
+
+    public static Key loadKeyFileDer(File keyFile, File cerFile) throws Throwable {
+        byte[] pk8 = readFile(keyFile);
+        byte[] cer = readFile(cerFile);
+        return loadKeyDer(pk8, cer);
+    }
+
+    static byte[] readFile(File f) throws Throwable {
+        byte[] b = new byte[(int) f.length()];
+        FileInputStream in = new FileInputStream(f);
+        int r = 0;
+        while (r < b.length) {
+            int k = in.read(b, r, b.length - r);
+            if (k <= 0) {
+                break;
+            }
+            r += k;
+        }
+        in.close();
+        return b;
     }
 
     public static Key loadKeyFile(File f, String alias, String pass) throws Throwable {

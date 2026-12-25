@@ -59,6 +59,8 @@ public class Panel {
     static EditText termIn;
     static ScrollView termSv;
     static boolean termTickOn;
+    static boolean termFollow = true;
+    static boolean termTouch = false;
     static final Handler H = new Handler(Looper.getMainLooper());
     static final StringBuilder logs = new StringBuilder();
 
@@ -195,6 +197,9 @@ public class Panel {
         dropPanel();
         tickOn = false;
         scriptTickOn = false;
+        termTickOn = false;
+        termFollow = true;
+        termTouch = false;
         sheet = null;
         body = null;
         ball = null;
@@ -7081,8 +7086,9 @@ public class Panel {
                     return;
                 }
                 termLog.setText(Vm.log());
-                if (termSv != null) {
-                    termSv.fullScroll(ScrollView.FOCUS_DOWN);
+                if (termSv != null && termFollow && !termTouch) {
+                    int h = termSv.getChildCount() > 0 ? termSv.getChildAt(0).getHeight() : 0;
+                    termSv.scrollTo(0, h);
                 }
                 H.postDelayed(this, 800);
             }
@@ -14704,6 +14710,28 @@ static EditText trgName;
         termLog = tv(Vm.log(), 9, SUB);
         termLog.setTextIsSelectable(true);
         termSv.addView(termLog, new LinearLayout.LayoutParams(-1, -2));
+        termSv.setOnTouchListener(new View.OnTouchListener() {
+            public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getAction();
+                if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE) {
+                    termTouch = true;
+                } else {
+                    termTouch = false;
+                }
+                return false;
+            }
+        });
+        termSv.setOnScrollChangeListener(new ScrollView.OnScrollChangeListener() {
+            public void onScrollChange(View v, int x, int y, int oldX, int oldY) {
+                ScrollView sv = (ScrollView) v;
+                if (sv.getChildCount() == 0) {
+                    return;
+                }
+                int content = sv.getChildAt(0).getHeight();
+                int gap = content - y - sv.getHeight();
+                termFollow = gap <= dp(24);
+            }
+        });
         body.addView(termSv, new LinearLayout.LayoutParams(-1, dp(150)));
 
         LinearLayout ti = row();
