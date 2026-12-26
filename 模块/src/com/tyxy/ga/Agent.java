@@ -56,8 +56,10 @@ public class Agent {
         return out[0].length() > 0 ? out[0] : "ERR: 超时";
     }
 
-    public static synchronized ArrayList<String> actions() {
-        return new ArrayList<String>(actions);
+    public static ArrayList<String> actions() {
+        synchronized (actions) {
+            return new ArrayList<String>(actions);
+        }
     }
 
     public static void clearActions() {
