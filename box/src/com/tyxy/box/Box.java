@@ -10098,6 +10098,13 @@ public class Box extends Activity {
             }
         });
         r2.addView(mv);
+        Button st = chip("停止", false);
+        st.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                batchRun(3);
+            }
+        });
+        r2.addView(st);
         Button cl = chip("清数据", false);
         cl.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -10135,7 +10142,7 @@ public class Box extends Activity {
         Button rb = chip("重启选中的", false);
         rb.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                batchRun(3);
+                batchRun(4);
             }
         });
         r3.addView(rb);
@@ -10178,6 +10185,18 @@ public class Box extends Activity {
         });
         r4.addView(al);
         body.addView(r4);
+
+        LinearLayout r5 = new LinearLayout(this);
+        r5.setOrientation(LinearLayout.HORIZONTAL);
+        r5.setPadding(0, dp(2), 0, dp(6));
+        Button ex = chip("导出 APK", false);
+        ex.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                batchExport();
+            }
+        });
+        r5.addView(ex);
+        body.addView(r5);
 
         ArrayList<String[]> li = apps(batchUser);
         ArrayList<String[]> show = new ArrayList<String[]>();
@@ -10253,7 +10272,7 @@ public class Box extends Activity {
             toast("先勾几个应用");
             return;
         }
-        String what = kind == 2 ? "卸载" : (kind == 3 ? "重启" : "清空数据");
+        String what = kind == 2 ? "卸载" : (kind == 3 ? "停止" : (kind == 4 ? "重启" : "清空数据"));
         new AlertDialog.Builder(this).setTitle(what + " " + picked.size() + " 个")
                 .setMessage("只影响「" + spaceName(batchUser) + "」里的这些应用，其他空间不动。")
                 .setPositiveButton(what, new DialogInterface.OnClickListener() {
@@ -10268,8 +10287,14 @@ public class Box extends Activity {
                                     if (kind == 2) {
                                         r = Bb.uninstall(ls.get(i), batchUser);
                                     } else if (kind == 3) {
+                                        r = Bb.stop(ls.get(i), batchUser);
+                                    } else if (kind == 4) {
                                         Bb.stop(ls.get(i), batchUser);
-                                        r = true;
+                                        try {
+                                            Thread.sleep(180);
+                                        } catch (Throwable t) {
+                                        }
+                                        r = Bb.launch(ls.get(i), batchUser);
                                     } else {
                                         r = Bb.clear(ls.get(i), batchUser);
                                     }
@@ -10358,6 +10383,54 @@ public class Box extends Activity {
                 });
             }
         }).show();
+    }
+
+    void batchExport() {
+        if (picked.isEmpty()) {
+            toast("先勾几个应用");
+            return;
+        }
+        final ArrayList<String> ls = new ArrayList<String>(picked);
+        new AlertDialog.Builder(this).setTitle("导出 APK " + ls.size() + " 个")
+                .setMessage("安装包会复制到 LizardBox/export，按包名命名。")
+                .setPositiveButton("导出", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        say("正在导出…");
+                        Perf.bg(new Runnable() {
+                            public void run() {
+                                File dir = new File(Environment.getExternalStorageDirectory(), "LizardBox/export");
+                                if (!dir.exists()) {
+                                    dir.mkdirs();
+                                }
+                                int ok = 0;
+                                int miss = 0;
+                                for (int i = 0; i < ls.size(); i++) {
+                                    String pkg = ls.get(i);
+                                    File src = apkFor(pkg);
+                                    try {
+                                        if (src.exists() && src.length() > 1024) {
+                                            copy(src, new File(dir, pkg + ".apk"));
+                                            ok++;
+                                        } else {
+                                            miss++;
+                                        }
+                                    } catch (Throwable t) {
+                                        miss++;
+                                        log("batchExport fail " + pkg + " " + t);
+                                    }
+                                }
+                                final int f = ok;
+                                final int fm = miss;
+                                h.post(new Runnable() {
+                                    public void run() {
+                                        toast("导出 " + f + " 个" + (fm > 0 ? " · " + fm + " 个找不到安装包" : ""));
+                                    }
+                                });
+                            }
+                        });
+                    }
+                })
+                .setNegativeButton("取消", null).show();
     }
 
     Dialog pageDlg;
