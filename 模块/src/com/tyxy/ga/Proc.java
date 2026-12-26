@@ -151,10 +151,7 @@ public class Proc {
             if (!f.exists()) {
                 return "";
             }
-            byte[] b = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(b);
-            fi.close();
+            byte[] b = Io.readBytes(f);
             return new String(b, "UTF-8").trim();
         } catch (Throwable t) {
             return "";

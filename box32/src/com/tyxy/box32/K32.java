@@ -3792,8 +3792,9 @@ public class K32 extends Activity {
         if (!d.exists()) {
             d.mkdirs();
         }
+        java.util.zip.ZipInputStream z = null;
         try {
-            java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new java.io.FileInputStream(zf));
+            z = new java.util.zip.ZipInputStream(new java.io.FileInputStream(zf));
             java.util.zip.ZipEntry e;
             byte[] buf = new byte[65536];
             while ((e = z.getNextEntry()) != null) {
@@ -3818,10 +3819,11 @@ public class K32 extends Activity {
                     z.closeEntry();
                 }
             }
-            z.close();
             return true;
         } catch (Throwable t) {
             return false;
+        } finally {
+            Io.close(z);
         }
     }
 

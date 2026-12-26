@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -28,12 +27,9 @@ public class Ocr {
         loaded = true;
         try {
             File f = file(a);
-            byte[] b = new byte[(int) f.length()];
-            FileInputStream in = new FileInputStream(f);
-            int r = in.read(b);
-            in.close();
-            if (r > 0) {
-                url = new String(b, 0, r, "UTF-8").trim();
+            byte[] b = Io.readBytes(f);
+            if (b.length > 0) {
+                url = new String(b, "UTF-8").trim();
             }
         } catch (Throwable t) {
         }
@@ -69,17 +65,23 @@ public class Ocr {
             int code = c.getResponseCode();
             InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int r;
-            while ((r = in.read(buf)) > 0) {
-                bo.write(buf, 0, r);
+            try {
+                byte[] buf = new byte[4096];
+                int r;
+                while ((r = in.read(buf)) > 0) {
+                    bo.write(buf, 0, r);
+                }
+                String s = new String(bo.toByteArray(), "UTF-8");
+                if (code >= 400) {
+                    return "HTTP " + code + "：" + s;
+                }
+                return s;
+            } finally {
+                try {
+                    in.close();
+                } catch (Throwable e) {
+                }
             }
-            in.close();
-            String s = new String(bo.toByteArray(), "UTF-8");
-            if (code >= 400) {
-                return "HTTP " + code + "：" + s;
-            }
-            return s;
         } catch (Throwable t) {
             return "连不上 " + url + "（" + t.getMessage() + "）";
         } finally {

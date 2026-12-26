@@ -8,7 +8,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -95,15 +94,7 @@ public class Tr {
 
     static String readAll(File f) {
         try {
-            FileInputStream in = new FileInputStream(f);
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            int n;
-            while ((n = in.read(b)) > 0) {
-                o.write(b, 0, n);
-            }
-            in.close();
-            return new String(o.toByteArray(), "UTF-8");
+            return new String(Io.readBytes(f), "UTF-8");
         } catch (Throwable t) {
             return "";
         }
@@ -393,13 +384,19 @@ public class Tr {
             }
             InputStream in = c.getInputStream();
             ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            int n;
-            while ((n = in.read(b)) > 0) {
-                o.write(b, 0, n);
+            try {
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0) {
+                    o.write(b, 0, n);
+                }
+                return new String(o.toByteArray(), "UTF-8");
+            } finally {
+                try {
+                    in.close();
+                } catch (Throwable e) {
+                }
             }
-            in.close();
-            return new String(o.toByteArray(), "UTF-8");
         } catch (Throwable t) {
             return null;
         } finally {

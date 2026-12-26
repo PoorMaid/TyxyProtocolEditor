@@ -805,9 +805,7 @@ public class Home extends Activity {
                 .setPositiveButton("保存", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         try {
-                            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
-                            o.write(e.getText().toString().getBytes("UTF-8"));
-                            o.close();
+                            Io.atomicWrite(f, e.getText().toString().getBytes("UTF-8"));
                             toast("已保存 " + f.getName());
                             Cfg.load(Home.this);
                         } catch (Throwable t) {
@@ -1307,12 +1305,18 @@ public class Home extends Activity {
                             c.setRequestProperty("Authorization", "Bearer " + Bridge.pass());
                             int code = c.getResponseCode();
                             java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
-                            byte[] buf = new byte[600];
-                            int n = in == null ? 0 : in.read(buf);
-                            if (in != null) {
-                                in.close();
+                            try {
+                                byte[] buf = new byte[600];
+                                int n = in == null ? 0 : in.read(buf);
+                                r = "HTTP " + code + " · " + (n > 0 ? new String(buf, 0, n, "UTF-8") : "空");
+                            } finally {
+                                if (in != null) {
+                                    try {
+                                        in.close();
+                                    } catch (Throwable e) {
+                                    }
+                                }
                             }
-                            r = "HTTP " + code + " · " + (n > 0 ? new String(buf, 0, n, "UTF-8") : "空");
                         } catch (Throwable t) {
                             r = "连不上：" + t;
                         } finally {
@@ -1343,13 +1347,19 @@ public class Home extends Activity {
                             c.setRequestProperty("Authorization", "Bearer " + Bridge.pass());
                             java.io.InputStream in = c.getInputStream();
                             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-                            byte[] buf = new byte[4096];
-                            int n;
-                            while ((n = in.read(buf)) > 0) {
-                                bo.write(buf, 0, n);
+                            try {
+                                byte[] buf = new byte[4096];
+                                int n;
+                                while ((n = in.read(buf)) > 0) {
+                                    bo.write(buf, 0, n);
+                                }
+                                r = new String(bo.toByteArray(), "UTF-8");
+                            } finally {
+                                try {
+                                    in.close();
+                                } catch (Throwable e) {
+                                }
                             }
-                            in.close();
-                            r = new String(bo.toByteArray(), "UTF-8");
                         } catch (Throwable t) {
                             r = "拿不到：" + t;
                         } finally {
@@ -1681,15 +1691,8 @@ public class Home extends Activity {
             if (!f.isFile()) {
                 return null;
             }
-            java.io.FileInputStream in = new java.io.FileInputStream(f);
-            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-            byte[] bf = new byte[8192];
-            int n;
-            while ((n = in.read(bf)) > 0) {
-                bo.write(bf, 0, n);
-            }
-            in.close();
-            String all = new String(bo.toByteArray(), "UTF-8");
+            byte[] bb = Io.readBytes(f);
+            String all = new String(bb, "UTF-8");
             String[] ls = all.split("\n");
             java.util.ArrayList<String> hit = new java.util.ArrayList<String>();
             for (int i = 0; i < ls.length; i++) {

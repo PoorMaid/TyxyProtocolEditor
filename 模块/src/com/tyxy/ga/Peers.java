@@ -4,7 +4,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -120,16 +119,8 @@ public class Peers {
         return out;
     }
 
-    static byte[] read(File f) throws Throwable {
-        FileInputStream in = new FileInputStream(f);
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] b = new byte[4096];
-        int k;
-        while ((k = in.read(b)) > 0) {
-            bo.write(b, 0, k);
-        }
-        in.close();
-        return bo.toByteArray();
+    static byte[] read(File f) {
+        return Io.readBytes(f);
     }
 
     public static int portOf(int pid) {
@@ -221,14 +212,24 @@ public class Peers {
         }
     }
 
-    static String text(InputStream in) throws Throwable {
+    static String text(InputStream in) {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] b = new byte[4096];
-        int k;
-        while ((k = in.read(b)) > 0) {
-            bo.write(b, 0, k);
+        try {
+            byte[] b = new byte[4096];
+            int k;
+            while ((k = in.read(b)) > 0) {
+                bo.write(b, 0, k);
+            }
+            return new String(bo.toByteArray(), "UTF-8");
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (Throwable e) {
+            }
         }
-        in.close();
-        return new String(bo.toByteArray(), "UTF-8");
     }
 }

@@ -368,24 +368,25 @@ public class MapPick extends Activity {
 
     static String http(String u, boolean ua) {
         HttpURLConnection c = null;
+        InputStream in = null;
         try {
             c = (HttpURLConnection) new URL(u).openConnection();
             c.setConnectTimeout(8000);
             c.setReadTimeout(10000);
             c.setRequestProperty("User-Agent", "LizardBox/3.2 (Android)");
             c.setRequestProperty("Accept", "application/json");
-            InputStream in = c.getInputStream();
+            in = c.getInputStream();
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
             byte[] b = new byte[8192];
             int n;
             while ((n = in.read(b)) > 0) {
                 bo.write(b, 0, n);
             }
-            in.close();
             return new String(bo.toByteArray(), "UTF-8");
         } catch (Throwable t) {
             return "";
         } finally {
+            Io.close(in);
             try {
                 if (c != null) {
                     c.disconnect();

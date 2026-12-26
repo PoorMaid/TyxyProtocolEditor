@@ -2562,14 +2562,17 @@ public class Panel {
                             c.setReadTimeout(4000);
                             int code = c.getResponseCode();
                             java.io.InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
-                            byte[] buf = new byte[8192];
-                            int n = is == null ? 0 : is.read(buf);
-                            out = "HTTP " + code + "\n" + (n > 0 ? new String(buf, 0, n) : "");
                             try {
-                                if (is != null) {
-                                    is.close();
+                                byte[] buf = new byte[8192];
+                                int n = is == null ? 0 : is.read(buf);
+                                out = "HTTP " + code + "\n" + (n > 0 ? new String(buf, 0, n) : "");
+                            } finally {
+                                try {
+                                    if (is != null) {
+                                        is.close();
+                                    }
+                                } catch (Throwable t) {
                                 }
-                            } catch (Throwable t) {
                             }
                         } catch (Throwable t) {
                             out = "请求失败 " + t;
@@ -5468,9 +5471,7 @@ public class Panel {
             File d = new File(Cfg.DIR, "out");
             d.mkdirs();
             File f = new File(d, prefix + "-" + System.currentTimeMillis() / 1000 + "." + ext);
-            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
-            o.write(s.getBytes("UTF-8"));
-            o.close();
+            Io.atomicWrite(f, s.getBytes("UTF-8"));
             return f.getAbsolutePath();
         } catch (Throwable t) {
             return "";
@@ -5482,9 +5483,7 @@ public class Panel {
             File d = new File(Cfg.DIR, "out");
             d.mkdirs();
             File f = new File(d, "mem-" + System.currentTimeMillis() / 1000 + "." + ext);
-            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
-            o.write(s.getBytes("UTF-8"));
-            o.close();
+            Io.atomicWrite(f, s.getBytes("UTF-8"));
             return f.getAbsolutePath();
         } catch (Throwable t) {
             return "";
@@ -10432,15 +10431,15 @@ static EditText trgName;
     }
 
     static void showHex(final File f, int max) {
+        java.io.FileInputStream in = null;
         try {
-            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            in = new java.io.FileInputStream(f);
             byte[] b = new byte[max];
             int n = 0;
             int r;
             while (n < max && (r = in.read(b, n, max - n)) > 0) {
                 n += r;
             }
-            in.close();
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < n; i += 16) {
                 sb.append(String.format("%08X  ", i));
@@ -10464,6 +10463,13 @@ static EditText trgName;
             });
         } catch (Throwable t) {
             toast("读不出来 " + t.getMessage());
+        } finally {
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (Throwable e) {
+            }
         }
     }
 
@@ -10474,21 +10480,9 @@ static EditText trgName;
                 try {
                     File bak = new File(f.getAbsolutePath() + ".tyxybak");
                     if (!bak.exists()) {
-                        java.io.FileInputStream in = new java.io.FileInputStream(f);
-                        java.io.FileOutputStream out = new java.io.FileOutputStream(bak);
-                        byte[] buf = new byte[16384];
-                        int n;
-                        while ((n = in.read(buf)) > 0) {
-                            out.write(buf, 0, n);
-                        }
-                        out.flush();
-                        out.close();
-                        in.close();
+                        Io.atomicWrite(bak, Io.readBytes(f));
                     }
-                    java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
-                    fo.write(x.getBytes("UTF-8"));
-                    fo.flush();
-                    fo.close();
+                    Io.atomicWrite(f, x.getBytes("UTF-8"));
                     toast("已保存");
                 } catch (Throwable t2) {
                     toast("写不进去：" + t2.getMessage());

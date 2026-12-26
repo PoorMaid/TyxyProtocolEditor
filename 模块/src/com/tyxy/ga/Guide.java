@@ -163,29 +163,43 @@ public class Guide {
     }
 
     public static void mark(Activity a) {
+        java.io.FileOutputStream gf = null;
         try {
-            FileOutputStream gf = new FileOutputStream("/sdcard/tyxy_guide.mk", false);
+            gf = new FileOutputStream("/sdcard/tyxy_guide.mk", false);
             gf.write("1".getBytes("UTF-8"));
             gf.flush();
-            gf.close();
         } catch (Throwable t) {
+        } finally {
+            try {
+                if (gf != null) {
+                    gf.close();
+                }
+            } catch (Throwable e) {
+            }
         }
         File[] f = doneFiles(a);
         for (int i = 0; i < f.length; i++) {
+            File x = f[i];
+            if (x == null) {
+                continue;
+            }
+            File d = x.getParentFile();
+            if (d != null && !d.exists()) {
+                d.mkdirs();
+            }
+            java.io.FileOutputStream fo = null;
             try {
-                File x = f[i];
-                if (x == null) {
-                    continue;
-                }
-                File d = x.getParentFile();
-                if (d != null && !d.exists()) {
-                    d.mkdirs();
-                }
-                FileOutputStream fo = new FileOutputStream(x);
+                fo = new FileOutputStream(x);
                 fo.write("1".getBytes("UTF-8"));
                 fo.flush();
-                fo.close();
             } catch (Throwable t) {
+            } finally {
+                try {
+                    if (fo != null) {
+                        fo.close();
+                    }
+                } catch (Throwable e) {
+                }
             }
         }
     }

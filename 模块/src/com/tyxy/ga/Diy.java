@@ -47,10 +47,7 @@ public class Diy {
             if (!f.exists()) {
                 return out;
             }
-            byte[] b = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(b);
-            fi.close();
+            byte[] b = Io.readBytes(f);
             String[] ls = new String(b, "UTF-8").split("\n");
             for (int i = 0; i < ls.length; i++) {
                 if (ls[i].trim().length() > 0) {

@@ -11172,6 +11172,7 @@ public class Box extends Activity {
         Perf.bg(new Runnable() {
             public void run() {
                 String msg;
+                ZipFile z = null;
                 try {
                     int user = 0;
                     String nm = zip.getName();
@@ -11184,7 +11185,7 @@ public class Box extends Activity {
                     if (!dst.exists()) {
                         dst.mkdirs();
                     }
-                    ZipFile z = new ZipFile(zip);
+                    z = new ZipFile(zip);
                     java.util.Enumeration<? extends ZipEntry> en = z.entries();
                     int n = 0;
                     while (en.hasMoreElements()) {
@@ -11201,24 +11202,28 @@ public class Box extends Activity {
                             if (pdir != null && !pdir.exists()) {
                                 pdir.mkdirs();
                             }
-                            java.io.FileOutputStream fo = new java.io.FileOutputStream(to);
-                            java.io.InputStream in = z.getInputStream(e);
-                            byte[] b = new byte[65536];
-                            int r;
-                            while ((r = in.read(b)) > 0) {
-                                fo.write(b, 0, r);
+                            java.io.FileOutputStream fo = null;
+                            java.io.InputStream in = null;
+                            try {
+                                fo = new java.io.FileOutputStream(to);
+                                in = z.getInputStream(e);
+                                Io.copy(in, fo);
+                                n++;
+                            } catch (Throwable t) {
+                                log("restore entry fail " + t);
+                            } finally {
+                                Io.close(fo);
+                                Io.close(in);
                             }
-                            in.close();
-                            fo.close();
-                            n++;
                         }
                     }
-                    z.close();
                     log("restore ok " + zip.getName() + " files=" + n);
                     msg = "已恢复 " + n + " 个文件到空间 " + spaceName(user) + "，重启应用生效。";
                 } catch (Throwable t) {
                     log("restore fail " + t);
                     msg = "恢复失败：" + t;
+                } finally {
+                    Io.close(z);
                 }
                 final String m = msg;
                 h.post(new Runnable() {

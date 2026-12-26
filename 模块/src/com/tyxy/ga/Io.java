@@ -219,10 +219,7 @@ public class Io {
                 continue;
             }
             try {
-                byte[] d = new byte[(int) f.length()];
-                FileInputStream fi = new FileInputStream(f);
-                fi.read(d);
-                fi.close();
+                byte[] d = readBytes(f);
                 b.append("== ").append(FILE[i]).append(" ==\n");
                 b.append(b64(d)).append('\n');
             } catch (Throwable t) {

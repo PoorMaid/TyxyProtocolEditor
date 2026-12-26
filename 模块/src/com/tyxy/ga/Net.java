@@ -1153,10 +1153,7 @@ public class Net {
             if (f == null || !f.exists()) {
                 return;
             }
-            byte[] d = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(d);
-            fi.close();
+            byte[] d = Io.readBytes(f);
             String[] ls = new String(d, "UTF-8").split("\n");
             RULE.clear();
             for (int i = 0; i < ls.length; i++) {

@@ -496,12 +496,13 @@ public class Vm {
     }
 
     static String httpReq(Object[] a) {
+        java.net.HttpURLConnection c = null;
         try {
             String u = str(a.length > 0 ? a[0] : "");
             if (u.length() == 0) { return "ERR 地址是空的"; }
             String body = a.length > 1 ? str(a[1]) : "";
             String hs = a.length > 2 ? str(a[2]) : "";
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+            c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
             c.setConnectTimeout(6000);
             c.setReadTimeout(9000);
             c.setInstanceFollowRedirects(true);
@@ -529,18 +530,32 @@ public class Vm {
             }
             int code = c.getResponseCode();
             java.io.InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
-            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n1;
-            while (is != null && (n1 = is.read(buf)) > 0 && bo.size() < 524288) {
-                bo.write(buf, 0, n1);
+            try {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n1;
+                while (is != null && (n1 = is.read(buf)) > 0 && bo.size() < 524288) {
+                    bo.write(buf, 0, n1);
+                }
+                String r = new String(bo.toByteArray(), "UTF-8");
+                return code >= 400 ? ("ERR " + code + " " + r) : r;
+            } finally {
+                try {
+                    if (is != null) {
+                        is.close();
+                    }
+                } catch (Throwable e) {
+                }
             }
-            if (is != null) { is.close(); }
-            c.disconnect();
-            String r = new String(bo.toByteArray(), "UTF-8");
-            return code >= 400 ? ("ERR " + code + " " + r) : r;
         } catch (Throwable t) {
             return "ERR " + (t.getMessage() == null ? t.toString() : t.getMessage());
+        } finally {
+            if (c != null) {
+                try {
+                    c.disconnect();
+                } catch (Throwable e) {
+                }
+            }
         }
     }
 
