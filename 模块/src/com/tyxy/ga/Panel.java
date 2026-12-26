@@ -340,7 +340,11 @@ public class Panel {
             startKeeper();
             H.postDelayed(new Runnable() {
                 public void run() {
-                    keepBall();
+                    try {
+                        keepBall();
+                    } catch (Throwable t) {
+                        Crash.note("keepBall 异常：" + t.getMessage());
+                    }
                 }
             }, 600);
         }
@@ -469,8 +473,11 @@ public class Panel {
         final long t0 = System.currentTimeMillis();
         H.postDelayed(new Runnable() {
             public void run() {
-                if (System.currentTimeMillis() - lastShow > 700) {
-                    Overlay.show(false);
+                try {
+                    if (System.currentTimeMillis() - lastShow > 700) {
+                        Overlay.show(false);
+                    }
+                } catch (Throwable t) {
                 }
             }
         }, 900);
@@ -695,8 +702,11 @@ public class Panel {
                             toast("球让开 10 秒，到点自己回来");
                             H.postDelayed(new Runnable() {
                                 public void run() {
-                                    if (sysOn) {
-                                        Overlay.show(true);
+                                    try {
+                                        if (sysOn) {
+                                            Overlay.show(true);
+                                        }
+                                    } catch (Throwable t) {
                                     }
                                 }
                             }, 10000);
@@ -1892,7 +1902,11 @@ public class Panel {
                 if (tab != T_MEM || Cfg.arSec <= 0) {
                     return;
                 }
-                arTick();
+                try {
+                    arTick();
+                } catch (Throwable t) {
+                    Crash.note("arTick 异常：" + t.getMessage());
+                }
                 if (g == arGen) {
                     H.postDelayed(this, Cfg.arSec * 1000);
                 }
@@ -7274,7 +7288,11 @@ public class Panel {
                     scriptTickOn = false;
                     return;
                 }
-                scriptLog.setText(Vm.log());
+                try {
+                    scriptLog.setText(Vm.log());
+                } catch (Throwable t) {
+                    Crash.note("scriptTick 异常：" + t.getMessage());
+                }
                 H.postDelayed(this, 800);
             }
         }, 800);
@@ -7304,10 +7322,14 @@ public class Panel {
                     termTickOn = false;
                     return;
                 }
-                termLog.setText(Vm.log());
-                if (termSv != null && termFollow && !termTouch && !termManual) {
-                    int h = termSv.getChildCount() > 0 ? termSv.getChildAt(0).getHeight() : 0;
-                    termSv.scrollTo(0, h);
+                try {
+                    termLog.setText(Vm.log());
+                    if (termSv != null && termFollow && !termTouch && !termManual) {
+                        int h = termSv.getChildCount() > 0 ? termSv.getChildAt(0).getHeight() : 0;
+                        termSv.scrollTo(0, h);
+                    }
+                } catch (Throwable t) {
+                    Crash.note("termTick 异常：" + t.getMessage());
                 }
                 H.postDelayed(this, 800);
             }
@@ -13932,7 +13954,11 @@ static EditText trgName;
                     tickOn = false;
                     return;
                 }
-                homeLog.setText(tail());
+                try {
+                    homeLog.setText(tail());
+                } catch (Throwable t) {
+                    Crash.note("tickLog 异常：" + t.getMessage());
+                }
                 H.postDelayed(this, 1500);
             }
         }, 1500);
@@ -13947,16 +13973,21 @@ static EditText trgName;
         memTick = true;
         H.postDelayed(new Runnable() {
             public void run() {
-                if (Mem.state == Mem.RUN) {
-                    if (foot != null) {
-                        foot.setText("扫描 " + Mem.progress + "%");
+                try {
+                    if (Mem.state == Mem.RUN) {
+                        if (foot != null) {
+                            foot.setText("扫描 " + Mem.progress + "%");
+                        }
+                        H.postDelayed(this, 400);
+                    } else {
+                        memTick = false;
+                        if (open) {
+                            render();
+                        }
                     }
-                    H.postDelayed(this, 400);
-                } else {
+                } catch (Throwable t) {
                     memTick = false;
-                    if (open) {
-                        render();
-                    }
+                    Crash.note("memTick 异常：" + t.getMessage());
                 }
             }
         }, 400);

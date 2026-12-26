@@ -133,23 +133,29 @@ public class Touch {
         final int dur = ms < 60 ? 60 : ms;
         H.post(new Runnable() {
             public void run() {
-                final long t = SystemClock.uptimeMillis();
-                final int steps = Math.max(3, dur / 16);
-                send(MotionEvent.ACTION_DOWN, jx(x1), jy(y1), t, t);
-                for (int i = 1; i <= steps; i++) {
-                    final int k = i;
-                    H.postDelayed(new Runnable() {
-                        public void run() {
-                            float f = k / (float) steps;
-                            float x = x1 + (x2 - x1) * f;
-                            float y = y1 + (y2 - y1) * f;
-                            if (k < steps) {
-                                send(MotionEvent.ACTION_MOVE, jx(x), jy(y), t, t + (long) (dur * f));
-                            } else {
-                                send(MotionEvent.ACTION_UP, jx(x), jy(y), t, t + dur);
+                try {
+                    final long t = SystemClock.uptimeMillis();
+                    final int steps = Math.max(3, dur / 16);
+                    send(MotionEvent.ACTION_DOWN, jx(x1), jy(y1), t, t);
+                    for (int i = 1; i <= steps; i++) {
+                        final int k = i;
+                        H.postDelayed(new Runnable() {
+                            public void run() {
+                                try {
+                                    float f = k / (float) steps;
+                                    float x = x1 + (x2 - x1) * f;
+                                    float y = y1 + (y2 - y1) * f;
+                                    if (k < steps) {
+                                        send(MotionEvent.ACTION_MOVE, jx(x), jy(y), t, t + (long) (dur * f));
+                                    } else {
+                                        send(MotionEvent.ACTION_UP, jx(x), jy(y), t, t + dur);
+                                    }
+                                } catch (Throwable t0) {
+                                }
                             }
-                        }
-                    }, (long) (dur * i / (float) steps));
+                        }, (long) (dur * i / (float) steps));
+                    }
+                } catch (Throwable t1) {
                 }
             }
         });
@@ -171,9 +177,12 @@ public class Touch {
                         if (!rapidOn) {
                             return;
                         }
-                        float x = rx >= 0 ? rx : sw() / 2f;
-                        float y = ry >= 0 ? ry : sh() / 2f;
-                        tapFor(x, y, 30);
+                        try {
+                            float x = rx >= 0 ? rx : sw() / 2f;
+                            float y = ry >= 0 ? ry : sh() / 2f;
+                            tapFor(x, y, 30);
+                        } catch (Throwable t) {
+                        }
                         H.postDelayed(this, Math.max(20, rapidMs));
                     }
                 };

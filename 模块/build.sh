@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VER=${VER:-12.87}
+VER=${VER:-12.88}
 NAME="田园蜥蜴辅助-v$VER.apk"
 
 if [ -n "$ANDBASE" ]; then

@@ -255,6 +255,8 @@ public class Api {
         add(arr, "net.dns", "抓到的 DNS 域名解析记录", "{}", 0);
         add(arr, "net.mark", "定位对比：标记关键字当前出现的数值；游戏内变动后再调一次返回上次/当前/差值", "{\"q\":\"金币\"}", 1);
         add(arr, "net.book.clear", "清空全部已标记的对比书签", "{}", 1);
+        add(arr, "net.clear", "清空已抓包记录与 DNS 记录，不改动已应用规则", "{}", 1);
+        add(arr, "net.clearRules", "清空全部改包规则", "{}", 1);
         add(arr, "net.rule.list", "看当前改包规则、命中次数和写法说明", "{}", 0);
         add(arr, "net.rule.apply", "整表替换规则，一行一条", "{\"text\":\"out text 100=>99999\"}", 2);
         add(arr, "net.rule.add", "追加一条规则，可在末尾 @主机:端口 限定目标", "{\"line\":\"out hex 01=>02 @*:443\"}", 2);
@@ -2019,6 +2021,18 @@ public class Api {
         }
         if ("net.book.clear".equals(m)) {
             Net.clearBook();
+            JSONObject o = new JSONObject();
+            o.put("cleared", true);
+            return o;
+        }
+        if ("net.clear".equals(m)) {
+            Net.clearLog();
+            JSONObject o = new JSONObject();
+            o.put("cleared", true);
+            return o;
+        }
+        if ("net.clearRules".equals(m)) {
+            Net.clearRules();
             JSONObject o = new JSONObject();
             o.put("cleared", true);
             return o;

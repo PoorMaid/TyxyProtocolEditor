@@ -260,18 +260,22 @@ public class Ball {
 
             public void run() {
                 n++;
-                if (!on && !hiddenTmp) {
-                    probe(p);
-                }
-                if (on) {
-                    keep();
-                    H.postDelayed(this, 3000);
-                    return;
-                }
-                if (n < 150) {
-                    H.postDelayed(this, 2000);
-                } else {
-                    Boot.log(p, "ball guard give up " + last);
+                try {
+                    if (!on && !hiddenTmp) {
+                        probe(p);
+                    }
+                    if (on) {
+                        keep();
+                        H.postDelayed(this, 3000);
+                        return;
+                    }
+                    if (n < 150) {
+                        H.postDelayed(this, 2000);
+                    } else {
+                        Boot.log(p, "ball guard give up " + last);
+                    }
+                } catch (Throwable t) {
+                    last = "guard " + t;
                 }
             }
         }, 900);
@@ -1166,8 +1170,11 @@ public class Ball {
         Panel.toast("球藏 " + sec + " 秒");
         H.postDelayed(new Runnable() {
             public void run() {
-                hiddenTmp = false;
-                probe(pkg);
+                try {
+                    hiddenTmp = false;
+                    probe(pkg);
+                } catch (Throwable t) {
+                }
             }
         }, sec * 1000L);
     }
