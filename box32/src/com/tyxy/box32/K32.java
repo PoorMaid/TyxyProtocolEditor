@@ -2797,6 +2797,26 @@ public class K32 extends Activity {
         String[][] mods = new String[][]{{"com.tyxy.ga", "辅助", "田园蜥蜴辅助", "fz.apk"},
                 {"com.tyxy.fx", "特效", "田园蜥蜴触控特效", "fx.apk"},
                 {"com.tyxy.tmod", "翻译", "田园蜥蜴翻译模块", "tr.apk"}};
+        LinearLayout entry = new LinearLayout(this);
+        entry.setOrientation(LinearLayout.HORIZONTAL);
+        entry.setGravity(Gravity.CENTER_VERTICAL);
+        entry.setPadding(dp(12), dp(12), dp(12), dp(12));
+        entry.setBackground(grad(0xFF14261E, 0xFF101C17, 14));
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-1, -2);
+        elp.setMargins(0, 0, 0, dp(8));
+        entry.setLayoutParams(elp);
+        LinearLayout ec = new LinearLayout(this);
+        ec.setOrientation(LinearLayout.VERTICAL);
+        ec.addView(text("内置模块", TXT, 14));
+        ec.addView(text("辅助 · 特效 · 翻译 · 各自开关、作用域、重装", SUB, 10));
+        entry.addView(ec, new LinearLayout.LayoutParams(0, -2, 1f));
+        entry.addView(text("进入 ›", AC, 12));
+        entry.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new Set32(K32.this).show(4);
+            }
+        });
+        body.addView(entry);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < mods.length; i++) {

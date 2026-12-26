@@ -193,6 +193,10 @@ public class Set32 {
     }
 
     void show() {
+        show(0);
+    }
+
+    void show(int startPage) {
         colors();
         d = new Dialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -232,7 +236,7 @@ public class Set32 {
             w.setLayout(-1, -1);
         }
         d.show();
-        render(0);
+        render(startPage);
     }
 
     void render(int p) {
