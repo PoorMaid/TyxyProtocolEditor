@@ -1150,10 +1150,17 @@ public class Bridge {
             }
             d.mkdirs();
             File f = new File(d, "ai-" + System.currentTimeMillis() + ".txt");
-            FileOutputStream o = new FileOutputStream(f);
-            o.write(recentText(200).getBytes("UTF-8"));
-            o.flush();
-            o.close();
+            FileOutputStream o = null;
+            try {
+                o = new FileOutputStream(f);
+                o.write(recentText(200).getBytes("UTF-8"));
+                o.flush();
+            } catch (Throwable t) {
+                return "写不出去：" + t;
+            } finally {
+                try { if (o != null) o.close(); } catch (Throwable t) {
+                }
+            }
             return f.getAbsolutePath();
         } catch (Throwable t) {
             return "写不出去：" + t;

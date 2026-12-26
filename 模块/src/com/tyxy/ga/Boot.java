@@ -20,7 +20,7 @@ public class Boot {
         }
     }
 
-    static java.util.HashMap<String, Long> lastAt = new java.util.HashMap<String, Long>();
+    static java.util.concurrent.ConcurrentHashMap<String, Long> lastAt = new java.util.concurrent.ConcurrentHashMap<String, Long>();
 
     public static void log(String pkg, String step) {
         try {
@@ -47,12 +47,20 @@ public class Boot {
                 if (all.length() > 20000) {
                     all = all.substring(all.length() - 16000);
                 }
-                FileOutputStream o = new FileOutputStream(f);
-                OutputStreamWriter w = new OutputStreamWriter(o, "UTF-8");
-                w.write(all);
-                w.flush();
-                w.close();
-                o.close();
+                FileOutputStream o = null;
+                OutputStreamWriter w = null;
+                try {
+                    o = new FileOutputStream(f);
+                    w = new OutputStreamWriter(o, "UTF-8");
+                    w.write(all);
+                    w.flush();
+                } catch (Throwable t) {
+                } finally {
+                    try { if (w != null) w.close(); } catch (Throwable t) {
+                    }
+                    try { if (o != null) o.close(); } catch (Throwable t) {
+                    }
+                }
             }
         } catch (Throwable t) {
         }
@@ -95,11 +103,14 @@ public class Boot {
         if (f == null) {
             return;
         }
+        FileOutputStream o = null;
         try {
-            FileOutputStream o = new FileOutputStream(f);
+            o = new FileOutputStream(f);
             o.write(new byte[0]);
-            o.close();
         } catch (Throwable t) {
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable t) {
+            }
         }
     }
 

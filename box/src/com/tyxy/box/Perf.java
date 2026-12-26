@@ -40,14 +40,29 @@ public class Perf {
         }
     }
 
+    static Runnable wrap(final Runnable r, final String tag) {
+        return new Runnable() {
+            public void run() {
+                try {
+                    r.run();
+                } catch (Throwable t) {
+                    try { Audit.log("后台任务出错 " + tag + " " + t); } catch (Throwable x) {
+                    }
+                    try { android.util.Log.e("tyxy-box", String.valueOf(tag), t); } catch (Throwable x) {
+                    }
+                }
+            }
+        };
+    }
+
     public static void bg(Runnable r) {
         if (r == null) {
             return;
         }
         try {
-            BG.execute(r);
+            BG.execute(wrap(r, "bg"));
         } catch (Throwable t) {
-            Thread t2 = new Thread(r);
+            Thread t2 = new Thread(wrap(r, "bg"));
             t2.setDaemon(true);
             t2.start();
         }
@@ -65,7 +80,7 @@ public class Perf {
                 }
                 r.run();
             }
-        });
+        }, name);
     }
 
     public static void io(Runnable r, String name) {
@@ -77,9 +92,9 @@ public class Perf {
             return;
         }
         try {
-            IO.execute(r);
+            IO.execute(wrap(r, "io"));
         } catch (Throwable t) {
-            Thread t2 = new Thread(r);
+            Thread t2 = new Thread(wrap(r, "io"));
             t2.setDaemon(true);
             t2.start();
         }

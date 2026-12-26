@@ -373,7 +373,7 @@ public class Api {
         return b.toString();
     }
 
-    public static java.util.ArrayList<String> names() {
+    public static synchronized java.util.ArrayList<String> names() {
         if (NAMES != null) {
             return NAMES;
         }

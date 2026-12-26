@@ -13,7 +13,7 @@ public class Flow {
     public static volatile int interval = 500;
     static boolean loaded;
     static volatile String lastMsg = "";
-    static final java.util.HashMap<Integer, Long> LAST = new java.util.HashMap<Integer, Long>();
+    static final java.util.concurrent.ConcurrentHashMap<Integer, Long> LAST = new java.util.concurrent.ConcurrentHashMap<Integer, Long>();
 
     static File file(Activity a) {
         File d = new File(a.getFilesDir(), "tyxy");

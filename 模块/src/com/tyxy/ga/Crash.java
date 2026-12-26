@@ -119,10 +119,16 @@ public class Crash {
                     } catch (Throwable t) {
                     }
                 }
-                FileOutputStream fo = new FileOutputStream(FILE, true);
-                fo.write(s.getBytes("UTF-8"));
-                fo.flush();
-                fo.close();
+                FileOutputStream fo = null;
+                try {
+                    fo = new FileOutputStream(FILE, true);
+                    fo.write(s.getBytes("UTF-8"));
+                    fo.flush();
+                } catch (Throwable t) {
+                } finally {
+                    try { if (fo != null) fo.close(); } catch (Throwable t) {
+                    }
+                }
             }
         } catch (Throwable t) {
         }
