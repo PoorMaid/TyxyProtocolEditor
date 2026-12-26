@@ -258,6 +258,10 @@ public class Box extends Activity {
 
     protected void onDestroy() {
         try {
+            h.removeCallbacksAndMessages(null);
+        } catch (Throwable t) {
+        }
+        try {
             sp.edit().putBoolean("cleanExit", true).commit();
         } catch (Throwable t) {
         }
@@ -2597,7 +2601,7 @@ public class Box extends Activity {
     }
 
     void groupMenu(final String g, final int cnt) {
-        final String[] items = new String[]{"只看这一组", "改名", "上移（排到前一个）", "下移（排到后一个）", "诊断这一组（逐个看生效没）", "删掉这一组（组里的应用变成未分组）", "清空这一组（应用都变未分组）", "取消"};
+        final String[] items = new String[]{"只看这一组", "改名", "上移（排到前一个）", "下移（排到后一个）", "诊断这一组（逐个看生效没）", "整组启动（把组里应用一起拉起）", "整组停止（把组里应用进程停掉）", "删掉这一组（组里的应用变成未分组）", "清空这一组（应用都变未分组）", "取消"};
         new AlertDialog.Builder(this).setTitle(g + " · " + cnt + " 个").setItems(items, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int w) {
                 d.dismiss();
@@ -2632,13 +2636,17 @@ public class Box extends Activity {
                     batchDiag(pk, "诊断 · 分组「" + g + "」");
                     return;
                 } else if (w == 5) {
+                    groupLaunchAll(g);
+                } else if (w == 6) {
+                    groupStopAll(g);
+                } else if (w == 7) {
                     Grp.drop(g);
                     if (g.equals(grpFilter)) {
                         grpFilter = "";
                     }
                     toast("已删掉这一组");
                     groupManage();
-                } else if (w == 6) {
+                } else if (w == 8) {
                     ArrayList<Integer> us = Bb.users();
                     int n = 0;
                     for (int i = 0; i < us.size(); i++) {
@@ -2656,6 +2664,143 @@ public class Box extends Activity {
                 }
             }
         }).show();
+    }
+
+    void groupLaunchAll(final String g) {
+        final ArrayList<String> members = Grp.members(g);
+        if (members == null || members.isEmpty()) {
+            toast("这一组是空的");
+            return;
+        }
+        Perf.bg(new Runnable() {
+            public void run() {
+                final java.util.LinkedHashMap<String, ArrayList<Integer>> loc = new java.util.LinkedHashMap<String, ArrayList<Integer>>();
+                ArrayList<Integer> us = Bb.users();
+                for (int i = 0; i < us.size(); i++) {
+                    int u = us.get(i).intValue();
+                    ArrayList<String[]> li = apps(u);
+                    for (int j = 0; j < li.size(); j++) {
+                        String p = li.get(j)[0];
+                        ArrayList<Integer> ul = loc.get(p);
+                        if (ul == null) {
+                            ul = new ArrayList<Integer>();
+                            loc.put(p, ul);
+                        }
+                        if (!ul.contains(Integer.valueOf(u))) {
+                            ul.add(Integer.valueOf(u));
+                        }
+                    }
+                }
+                int ok = 0, miss = 0, builtin = 0;
+                int total = members.size();
+                for (int i = 0; i < members.size(); i++) {
+                    String p = members.get(i);
+                    if (p == null || p.length() == 0) {
+                        continue;
+                    }
+                    if (isBuiltin(p)) {
+                        builtin++;
+                        continue;
+                    }
+                    ArrayList<Integer> ul = loc.get(p);
+                    if (ul == null || ul.isEmpty()) {
+                        miss++;
+                        continue;
+                    }
+                    boolean one = false;
+                    for (int k = 0; k < ul.size(); k++) {
+                        if (Bb.launch(p, ul.get(k).intValue())) {
+                            one = true;
+                        }
+                    }
+                    if (one) {
+                        ok++;
+                    } else {
+                        miss++;
+                    }
+                    try {
+                        Thread.sleep(280);
+                    } catch (Throwable t) {
+                    }
+                }
+                final int fOk = ok, fMiss = miss, fBuiltin = builtin, fTotal = total;
+                h.post(new Runnable() {
+                    public void run() {
+                        String msg = "启动 " + fOk + " / " + fTotal;
+                        if (fMiss > 0) {
+                            msg += "，未在装 " + fMiss;
+                        }
+                        if (fBuiltin > 0) {
+                            msg += "，内置 " + fBuiltin;
+                        }
+                        toast(msg);
+                    }
+                });
+            }
+        }, "tyxy-grp-launch");
+    }
+
+    void groupStopAll(final String g) {
+        final ArrayList<String> members = Grp.members(g);
+        if (members == null || members.isEmpty()) {
+            toast("这一组是空的");
+            return;
+        }
+        Perf.bg(new Runnable() {
+            public void run() {
+                final java.util.LinkedHashMap<String, ArrayList<Integer>> loc = new java.util.LinkedHashMap<String, ArrayList<Integer>>();
+                ArrayList<Integer> us = Bb.users();
+                for (int i = 0; i < us.size(); i++) {
+                    int u = us.get(i).intValue();
+                    ArrayList<String[]> li = apps(u);
+                    for (int j = 0; j < li.size(); j++) {
+                        String p = li.get(j)[0];
+                        ArrayList<Integer> ul = loc.get(p);
+                        if (ul == null) {
+                            ul = new ArrayList<Integer>();
+                            loc.put(p, ul);
+                        }
+                        if (!ul.contains(Integer.valueOf(u))) {
+                            ul.add(Integer.valueOf(u));
+                        }
+                    }
+                }
+                int ok = 0, miss = 0;
+                int total = members.size();
+                for (int i = 0; i < members.size(); i++) {
+                    String p = members.get(i);
+                    if (p == null || p.length() == 0 || isBuiltin(p)) {
+                        continue;
+                    }
+                    ArrayList<Integer> ul = loc.get(p);
+                    if (ul == null || ul.isEmpty()) {
+                        miss++;
+                        continue;
+                    }
+                    boolean one = false;
+                    for (int k = 0; k < ul.size(); k++) {
+                        if (Bb.stop(p, ul.get(k).intValue())) {
+                            one = true;
+                        }
+                    }
+                    if (one) {
+                        ok++;
+                    } else {
+                        miss++;
+                    }
+                    try {
+                        Thread.sleep(180);
+                    } catch (Throwable t) {
+                    }
+                }
+                final int fOk = ok, fMiss = miss, fTotal = total;
+                h.post(new Runnable() {
+                    public void run() {
+                        toast("停止 " + fOk + " / " + fTotal + (fMiss > 0 ? "，未在装 " + fMiss : ""));
+                    }
+                });
+            }
+        }, "tyxy-grp-stop");
     }
 
     void pushHist(String k) {

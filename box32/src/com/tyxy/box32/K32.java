@@ -945,6 +945,14 @@ public class K32 extends Activity {
         }
     }
 
+    protected void onDestroy() {
+        try {
+            h.removeCallbacksAndMessages(null);
+        } catch (Throwable t) {
+        }
+        super.onDestroy();
+    }
+
     void refreshAll(final Button btn) {
         if (btn != null) {
             btn.setText("刷新中…");
@@ -2401,7 +2409,7 @@ public class K32 extends Activity {
     }
 
     void groupAct32(final String g) {
-        final String[] items = new String[]{"只看这一组", "改名", "上移", "下移", "清空这一组（应用变未分组）", "删掉这一组", "取消"};
+        final String[] items = new String[]{"只看这一组", "改名", "上移", "下移", "整组启动（把组里应用一起拉起）", "整组停止（把组里应用进程停掉）", "清空这一组（应用变未分组）", "删掉这一组", "取消"};
         new AlertDialog.Builder(this).setTitle(g + " · " + Grp.count(g) + " 个").setItems(items, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int w) {
                 if (w == 0) {
@@ -2435,6 +2443,10 @@ public class K32 extends Activity {
                     Grp.move(g, 1);
                     render();
                 } else if (w == 4) {
+                    groupLaunchAll32(g);
+                } else if (w == 5) {
+                    groupStopAll32(g);
+                } else if (w == 6) {
                     int n = 0;
                     for (int i = 0; i < apps.size(); i++) {
                         if (g.equals(Grp.of(apps.get(i)[0]))) {
@@ -2444,7 +2456,7 @@ public class K32 extends Activity {
                     }
                     toast("已清空 " + n + " 个");
                     render();
-                } else if (w == 5) {
+                } else if (w == 7) {
                     Grp.drop(g);
                     if (g.equals(grpFilter)) {
                         grpFilter = "";
@@ -2455,6 +2467,92 @@ public class K32 extends Activity {
                 }
             }
         }).show();
+    }
+
+    static boolean internalPkg(String p) {
+        return p != null && (p.startsWith("com.tyxy.ga") || p.startsWith("com.tyxy.fx") || p.startsWith("com.tyxy.tmod"));
+    }
+
+    void groupLaunchAll32(final String g) {
+        final ArrayList<String> members = Grp.members(g);
+        if (members == null || members.isEmpty()) {
+            toast("这一组是空的");
+            return;
+        }
+        Perf.bg(new Runnable() {
+            public void run() {
+                java.util.LinkedHashSet<String> have = new java.util.LinkedHashSet<String>();
+                for (int i = 0; i < apps.size(); i++) {
+                    have.add(apps.get(i)[0]);
+                }
+                int ok = 0, miss = 0;
+                int total = members.size();
+                for (int i = 0; i < members.size(); i++) {
+                    String p = members.get(i);
+                    if (p == null || p.length() == 0 || internalPkg(p)) {
+                        continue;
+                    }
+                    if (!have.contains(p)) {
+                        miss++;
+                        continue;
+                    }
+                    if (Bb.launch(p, 0)) {
+                        ok++;
+                    }
+                    try {
+                        Thread.sleep(280);
+                    } catch (Throwable t) {
+                    }
+                }
+                final int fOk = ok, fMiss = miss, fTotal = total;
+                h.post(new Runnable() {
+                    public void run() {
+                        toast("启动 " + fOk + " / " + fTotal + (fMiss > 0 ? "，未在装 " + fMiss : ""));
+                    }
+                });
+            }
+        });
+    }
+
+    void groupStopAll32(final String g) {
+        final ArrayList<String> members = Grp.members(g);
+        if (members == null || members.isEmpty()) {
+            toast("这一组是空的");
+            return;
+        }
+        Perf.bg(new Runnable() {
+            public void run() {
+                java.util.LinkedHashSet<String> have = new java.util.LinkedHashSet<String>();
+                for (int i = 0; i < apps.size(); i++) {
+                    have.add(apps.get(i)[0]);
+                }
+                int ok = 0, miss = 0;
+                int total = members.size();
+                for (int i = 0; i < members.size(); i++) {
+                    String p = members.get(i);
+                    if (p == null || p.length() == 0 || internalPkg(p)) {
+                        continue;
+                    }
+                    if (!have.contains(p)) {
+                        miss++;
+                        continue;
+                    }
+                    if (Bb.stop(p)) {
+                        ok++;
+                    }
+                    try {
+                        Thread.sleep(180);
+                    } catch (Throwable t) {
+                    }
+                }
+                final int fOk = ok, fMiss = miss, fTotal = total;
+                h.post(new Runnable() {
+                    public void run() {
+                        toast("停止 " + fOk + " / " + fTotal + (fMiss > 0 ? "，未在装 " + fMiss : ""));
+                    }
+                });
+            }
+        });
     }
 
     void restartInj() {
