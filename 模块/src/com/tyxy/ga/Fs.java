@@ -6,7 +6,6 @@ import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 
 public class Fs {
 
@@ -172,11 +171,7 @@ public class Fs {
             if (p != null && !p.exists()) {
                 p.mkdirs();
             }
-            FileOutputStream out = new FileOutputStream(f);
-            out.write(data);
-            out.flush();
-            out.close();
-            return true;
+            return Io.atomicWrite(f, data);
         } catch (Throwable t) {
             return false;
         }

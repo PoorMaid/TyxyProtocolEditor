@@ -5,7 +5,6 @@ import android.app.Activity;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -43,10 +42,7 @@ public class Ocr {
     public static void save(Activity a, String u) {
         url = u == null ? "" : u.trim();
         try {
-            FileOutputStream o = new FileOutputStream(file(a));
-            o.write(url.getBytes("UTF-8"));
-            o.flush();
-            o.close();
+            Io.atomicWrite(file(a), url.getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

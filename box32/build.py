@@ -11,7 +11,7 @@ APKTOOL = os.path.join(TOOLS, "apktool.jar")
 KS = os.path.join(ROOT, "hz/ks.jks")
 
 BASE = os.path.join(SHARE, "base32.apk")
-OUT = "田园蜥蜴容器32内核-v2.45.apk"
+OUT = "田园蜥蜴容器32内核-v2.46.apk"
 
 
 def newest(prefix):
@@ -70,7 +70,7 @@ def main():
     assert old in s
     s = s.replace(old, new, 1)
     s = s.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="29"',
-                  '<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="98" android:versionName="2.45" android:compileSdkVersion="29"', 1)
+                  '<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="99" android:versionName="2.46" android:compileSdkVersion="29"', 1)
     if "android.permission.READ_EXTERNAL_STORAGE" not in s:
         s = s.replace('<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>',
                       '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>\n'

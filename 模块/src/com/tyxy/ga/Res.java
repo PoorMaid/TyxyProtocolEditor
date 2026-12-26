@@ -146,10 +146,7 @@ public class Res {
                 b.append(r[0]).append('|').append(r[1]).append('|').append(r[2]).append('\n');
             }
             File f = mapFile();
-            FileOutputStream fo = new FileOutputStream(f, false);
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(f, b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
         return d;
@@ -200,10 +197,7 @@ public class Res {
             for (int i = 0; i < m.size(); i++) {
                 b.append(m.get(i)[0]).append('|').append(m.get(i)[1]).append('|').append(m.get(i)[2]).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(mapFile());
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(mapFile(), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

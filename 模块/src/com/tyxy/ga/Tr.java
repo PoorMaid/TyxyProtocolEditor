@@ -9,7 +9,6 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -213,10 +212,7 @@ public class Tr {
             if (!hit) {
                 sb.append(key).append('=').append(val).append('\n');
             }
-            FileOutputStream o = new FileOutputStream(f, false);
-            o.write(sb.toString().getBytes("UTF-8"));
-            o.close();
-            return true;
+            return Io.atomicWrite(f, sb.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
             return false;
         }
@@ -320,9 +316,7 @@ public class Tr {
                 if (pd != null && !pd.exists()) {
                     pd.mkdirs();
                 }
-                FileOutputStream o = new FileOutputStream(f, false);
-                o.write(sb.toString().getBytes("UTF-8"));
-                o.close();
+                Io.atomicWrite(f, sb.toString().getBytes("UTF-8"));
             } catch (Throwable t) {
             }
         }
@@ -352,9 +346,7 @@ public class Tr {
                     }
                     sb.append(ln).append('\n');
                 }
-                FileOutputStream o = new FileOutputStream(f, false);
-                o.write(sb.toString().getBytes("UTF-8"));
-                o.close();
+                Io.atomicWrite(f, sb.toString().getBytes("UTF-8"));
             } catch (Throwable t) {
             }
         }

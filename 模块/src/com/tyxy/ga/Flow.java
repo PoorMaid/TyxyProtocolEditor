@@ -4,8 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 
 public class Flow {
@@ -63,14 +61,11 @@ public class Flow {
 
     public static void save(Activity a) {
         try {
-            FileOutputStream o = new FileOutputStream(file(a));
-            OutputStreamWriter w = new OutputStreamWriter(o, "UTF-8");
+            StringBuilder b = new StringBuilder();
             for (int i = 0; i < RULES.size(); i++) {
-                w.write(RULES.get(i));
-                w.write("\n");
+                b.append(RULES.get(i)).append('\n');
             }
-            w.flush();
-            w.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

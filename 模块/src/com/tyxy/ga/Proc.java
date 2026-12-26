@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
 import java.util.ArrayList;
 
@@ -164,10 +163,7 @@ public class Proc {
 
     public static void bind(Activity a, String name) {
         try {
-            FileOutputStream fo = new FileOutputStream(file(a));
-            fo.write((name == null ? "" : name.trim()).getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(file(a), (name == null ? "" : name.trim()).getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }
@@ -195,10 +191,7 @@ public class Proc {
         try {
             File f = strictFile(a);
             if (b) {
-                FileOutputStream fo = new FileOutputStream(f, false);
-                fo.write("1".getBytes("UTF-8"));
-                fo.flush();
-                fo.close();
+                Io.atomicWrite(f, "1".getBytes("UTF-8"));
             } else {
                 f.delete();
             }

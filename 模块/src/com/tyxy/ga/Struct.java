@@ -4,8 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -97,18 +95,16 @@ public class Struct {
 
     public static void save(Activity a) {
         try {
-            FileOutputStream o = new FileOutputStream(file(a));
-            OutputStreamWriter w = new OutputStreamWriter(o, "UTF-8");
+            StringBuilder b = new StringBuilder();
             for (int i = 0; i < list.size(); i++) {
                 S s = list.get(i);
-                w.write("S|" + s.name + "|" + s.base + "\n");
+                b.append("S|").append(s.name).append("|").append(s.base).append('\n');
                 for (int k = 0; k < s.fs.size(); k++) {
                     F f = s.fs.get(k);
-                    w.write("F|" + f.name + "|" + f.off + "|" + f.type + "\n");
+                    b.append("F|").append(f.name).append("|").append(f.off).append("|").append(f.type).append('\n');
                 }
             }
-            w.flush();
-            w.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

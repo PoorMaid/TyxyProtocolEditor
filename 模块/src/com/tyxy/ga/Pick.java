@@ -16,7 +16,6 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -126,10 +125,7 @@ public class Pick {
             for (int i = 0; i < WORDS.size(); i++) {
                 b.append(WORDS.get(i)).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(file(a));
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

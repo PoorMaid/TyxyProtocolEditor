@@ -279,9 +279,7 @@ public class Cfg {
             if (d == null) {
                 return;
             }
-            FileOutputStream fo = new FileOutputStream(new File(d, name));
-            fo.write(text.getBytes("UTF-8"));
-            fo.close();
+            Io.atomicWrite(new File(d, name), text.getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

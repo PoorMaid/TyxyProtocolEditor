@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 public class Macro {
@@ -153,10 +152,7 @@ public class Macro {
             for (int i = 0; i < steps.size(); i++) {
                 b.append(steps.get(i).line()).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(file(a));
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 public class Diy {
@@ -69,9 +68,7 @@ public class Diy {
             for (int i = 0; i < ls.size(); i++) {
                 b.append(ls.get(i)).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(f);
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.close();
+            Io.atomicWrite(f, b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

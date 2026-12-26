@@ -5,8 +5,6 @@ import android.app.Activity;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 
 public class Book {
@@ -138,15 +136,12 @@ public class Book {
 
     public static void save(Activity a) {
         try {
-            FileOutputStream o = new FileOutputStream(file(a));
-            OutputStreamWriter w = new OutputStreamWriter(o, "UTF-8");
-            w.write("@proc " + tag() + "\n");
+            StringBuilder b = new StringBuilder();
+            b.append("@proc ").append(tag()).append('\n');
             for (int i = 0; i < list.size(); i++) {
-                w.write(list.get(i).line());
-                w.write("\n");
+                b.append(list.get(i).line()).append('\n');
             }
-            w.flush();
-            w.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

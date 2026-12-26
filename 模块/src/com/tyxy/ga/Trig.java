@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 public class Trig {
@@ -163,10 +162,7 @@ public class Trig {
                         .append(r.once ? "1" : "0").append('|')
                         .append(r.hits).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(file(use));
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(file(use), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

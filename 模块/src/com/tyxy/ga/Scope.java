@@ -4,8 +4,6 @@ import android.os.Environment;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 
 public class Scope {
@@ -278,13 +276,8 @@ public class Scope {
             for (int i = 0; i < ls.size(); i++) {
                 sb.append(ls.get(i)).append("\n");
             }
-            FileOutputStream o = new FileOutputStream(f);
-            OutputStreamWriter w = new OutputStreamWriter(o, "UTF-8");
-            w.write(sb.toString());
-            w.flush();
-            w.close();
-            o.close();
-            return true;
+            byte[] data = sb.toString().getBytes("UTF-8");
+            return Io.atomicWrite(f, data);
         } catch (Throwable t) {
             return false;
         }
@@ -449,9 +442,9 @@ public class Scope {
             return "作用域里没有失效的包，不用清";
         }
         try {
-            FileOutputStream o = new FileOutputStream(f, false);
-            o.write(sb.toString().getBytes("UTF-8"));
-            o.close();
+            if (!Io.atomicWrite(f, sb.toString().getBytes("UTF-8"))) {
+                return "清理失败：写盘失败（空间不足或没权限？）";
+            }
             return "已清掉 " + rm + " 个失效包名（这些包在本机没装）";
         } catch (Throwable t) {
             return "清理失败：" + t;
@@ -469,10 +462,8 @@ public class Scope {
             for (int i = 0; i < list.size(); i++) {
                 sb.append(list.get(i)).append('\n');
             }
-            FileOutputStream o = new FileOutputStream(f, false);
-            o.write(sb.toString().getBytes("UTF-8"));
-            o.close();
-            return true;
+            byte[] data = sb.toString().getBytes("UTF-8");
+            return Io.atomicWrite(f, data);
         } catch (Throwable t) {
             return false;
         }

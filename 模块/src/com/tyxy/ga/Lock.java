@@ -4,7 +4,6 @@ import android.app.Activity;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.ArrayList;
 
 public class Lock {
@@ -95,9 +94,7 @@ public class Lock {
                         .append(it.off).append('|')
                         .append(it.live ? "1" : "0").append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(file(a));
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.close();
+            Io.atomicWrite(file(a), b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

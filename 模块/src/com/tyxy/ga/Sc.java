@@ -4,7 +4,6 @@ import android.os.Environment;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 
 public class Sc {
 
@@ -102,10 +101,7 @@ public class Sc {
             if (!hit) {
                 sb.append(key).append('=').append(val == null ? "" : val).append('\n');
             }
-            FileOutputStream o = new FileOutputStream(f, false);
-            o.write(sb.toString().getBytes("UTF-8"));
-            o.close();
-            return true;
+            return Io.atomicWrite(f, sb.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
             return false;
         }

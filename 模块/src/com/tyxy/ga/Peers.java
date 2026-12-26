@@ -5,7 +5,6 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -56,10 +55,7 @@ public class Peers {
             o.put("ts", System.currentTimeMillis());
             o.put("web", WebKit.count());
             File f = new File(dir(), pid() + ".json");
-            FileOutputStream fo = new FileOutputStream(f);
-            fo.write(o.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(f, o.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

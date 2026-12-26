@@ -5,7 +5,6 @@ import android.content.Context;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -1143,10 +1142,7 @@ public class Net {
                 b.append("rule=").append(r.dir).append('|').append(r.kind).append('|').append(r.from).append('|')
                         .append(r.to).append('|').append(r.target).append('|').append(r.on ? 1 : 0).append('\n');
             }
-            FileOutputStream fo = new FileOutputStream(f);
-            fo.write(b.toString().getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
+            Io.atomicWrite(f, b.toString().getBytes("UTF-8"));
         } catch (Throwable t) {
         }
     }

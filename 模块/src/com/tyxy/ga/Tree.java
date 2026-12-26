@@ -295,11 +295,7 @@ public class Tree {
             if (f.exists() && !bak.exists()) {
                 copy(f, bak);
             }
-            FileOutputStream fo = new FileOutputStream(f, false);
-            fo.write(text.getBytes("UTF-8"));
-            fo.flush();
-            fo.close();
-            return true;
+            return Io.atomicWrite(f, text.getBytes("UTF-8"));
         } catch (Throwable t) {
             return false;
         }

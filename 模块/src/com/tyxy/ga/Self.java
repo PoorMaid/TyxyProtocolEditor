@@ -3,7 +3,6 @@ package com.tyxy.ga;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -51,10 +50,7 @@ public class Self {
         if (data != null && data.length > 0) {
             try {
                 File cf = cachedFile(name);
-                FileOutputStream fo = new FileOutputStream(cf);
-                fo.write(data);
-                fo.flush();
-                fo.close();
+                Io.atomicWrite(cf, data);
             } catch (Throwable t) {
             }
             return data;
