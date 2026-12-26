@@ -1033,6 +1033,9 @@ public class Vm {
         if ("ai".equals(n)) {
             return Ai.chat(a.length > 0 ? str(a[0]) : "");
         }
+        if ("aiAgent".equals(n)) {
+            return Agent.chatSync(a.length > 0 ? str(a[0]) : "");
+        }
         if ("jsonGet".equals(n)) {
             return jsonGet(a.length > 0 ? str(a[0]) : "", a.length > 1 ? str(a[1]) : "");
         }

@@ -2457,8 +2457,9 @@ public class Panel {
 
     static void aiPage() {
         sec("AI 助手 · 免登录直连");
-        body.addView(tv((Ai.busy() ? "回答中…" : "就绪") + modelHint(), 11, Ai.busy() ? WARN : ACC));
-        body.addView(tv("直连公开接口，无需账号；回答流式返回，超长内容自动截断。返回 429 表示触发限流，稍后再试。", 10, SUB));
+        body.addView(tv((Ai.busy() || Agent.busy() ? "执行中…" : "就绪") + modelHint(), 11, (Ai.busy() || Agent.busy()) ? WARN : ACC));
+        body.addView(tv("直接说需求即可，它会自己调工具完成：搜内存、改值、冻结、注入开关、抓包看包、改包规则、点按、读文件等。每步动作和结果会在下面列出。", 10, SUB));
+        body.addView(tv("直连公开接口，无需账号；返回 429 表示触发限流，稍后再试。能做的操作受当前接口授权级别约束，越权会被拒绝。", 10, SUB));
 
         aiMsgBox = col();
         body.addView(aiMsgBox);
@@ -2478,10 +2479,11 @@ public class Panel {
         body.addView(inRow);
 
         LinearLayout r1 = row();
-        r1.addView(acc(Ai.busy() ? "停止" : "发送", new View.OnClickListener() {
+        final boolean aiBusy = Ai.busy() || Agent.busy();
+        r1.addView(acc(aiBusy ? "停止" : "发送", new View.OnClickListener() {
             public void onClick(View v) {
-                if (Ai.busy()) {
-                    Ai.stop();
+                if (Ai.busy() || Agent.busy()) {
+                    Agent.stop();
                     return;
                 }
                 sendAi();
@@ -2490,6 +2492,7 @@ public class Panel {
         r1.addView(btn("清空对话", new View.OnClickListener() {
             public void onClick(View v) {
                 Ai.reset();
+                Agent.clearActions();
                 aiDraft = "";
                 render();
             }
@@ -2554,9 +2557,30 @@ public class Panel {
             Ai.Msg m = ls.get(i);
             bubble(aiMsgBox, m.role, m.content, m.reasoning);
         }
-        if (Ai.busy()) {
+        java.util.ArrayList<String> acts = Agent.actions();
+        for (int i = 0; i < acts.size(); i++) {
+            actionBubble(aiMsgBox, acts.get(i));
+        }
+        if (Ai.busy() || Agent.busy()) {
             bubble(aiMsgBox, "assistant", aiDraft.length() > 0 ? aiDraft : "（正在生成…）", "");
         }
+    }
+
+    static void actionBubble(LinearLayout parent, String line) {
+        LinearLayout wrap = new Box(act);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setGravity(Gravity.LEFT);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-2, -2);
+        rp.topMargin = dp(6);
+        LinearLayout b = col();
+        b.setBackground(box(0x330A1218, 10, LINE));
+        b.setPadding(dp(10), dp(6), dp(10), dp(6));
+        b.addView(tv("🔧 AI 执行动作", 9, WARN));
+        TextView ct = tv(line == null || line.length() == 0 ? "（空）" : line, 10, SUB);
+        ct.setTextIsSelectable(true);
+        b.addView(ct);
+        wrap.addView(b, rp);
+        parent.addView(wrap);
     }
 
     static void bubble(LinearLayout parent, String role, String text, String reasoning) {
@@ -2589,9 +2613,9 @@ public class Panel {
             return;
         }
         aiDraft = "";
-        Ai.ask(q, new Ai.Cb() {
-            public void onDelta(String content, String reasoning) {
-                aiDraft = content == null ? "" : content;
+        Agent.clearActions();
+        Agent.run(q, new Agent.Cb() {
+            public void onAction(String name, String args, String result) {
                 Work.ui(new Runnable() {
                     public void run() {
                         renderAiMsgs();
@@ -2599,15 +2623,25 @@ public class Panel {
                 });
             }
 
-            public void onDone(boolean ok, String err, String model) {
-                aiDraft = ok ? Ai.lastContent : "";
-                if (!ok) {
+            public void onDone(boolean ok, String err, String answer) {
+                if (ok) {
+                    Ai.Msg um = new Ai.Msg("user", q, "");
+                    Ai.Msg am = new Ai.Msg("assistant", answer, "");
+                    appendHist(um, am);
+                    aiDraft = answer;
+                } else {
+                    aiDraft = "";
                     toast("AI：" + err);
                 }
                 render();
             }
         });
         render();
+    }
+
+    static void appendHist(Ai.Msg um, Ai.Msg am) {
+        Ai.append(um.role, um.content);
+        Ai.append(am.role, am.content);
     }
 
     static String aiReasonLabel() {
@@ -9535,6 +9569,24 @@ static EditText trgName;
         body.addView(qr);
         body.addView(tv("为什么要有分帧：TCP 是字节流，一次 write 可能只是半个包。选对长度前缀（协议头里那 2/4 字节表示整包长度）后，模块会攒够一整包再改，改完把长度字段按新长度重写，改长也不会把流搞断。不知道协议就先 4字节大端 试，抓到的包里前 4 字节大致等于包长就对了。", 10, SUB));
         body.addView(tv("包 " + Net.snapshot().size() + " 条 · DNS " + Net.DNS.size() + " 条 · 上限 300 条，超出丢最旧", 10, SUB));
+        body.addView(tv("上手顺序：① 上面「记录」保持开 → ② 进游戏走动/战斗/领奖 → ③ 回这里看抓到的包 → ④ 点包看文本/HEX → ⑤ 上行包点「规则」生成草稿，改好新值后应用规则。", 10, ACC));
+        LinearLayout bm = row();
+        bm.addView(btn("标记数值", new View.OnClickListener() {
+            public void onClick(View v) {
+                ask("标记关键字", "在最近的包里找这个字对应的数字先记一次；游戏里变动后再点一次看差值", "", new Done() {
+                    public void ok(String s) {
+                        toast(Net.markBook(s));
+                    }
+                });
+            }
+        }), lp(0, dp(32), 1));
+        bm.addView(btn("看标记", new View.OnClickListener() {
+            public void onClick(View v) {
+                String bs = Net.bookSnapshot();
+                info(bs.length() == 0 ? "还没标记" : "已标记", bs.length() == 0 ? "先点「标记数值」" : bs);
+            }
+        }), lp(0, dp(32), 1));
+        body.addView(bm);
         LinearLayout c2 = row();
         c2.addView(btn("复制全部", new View.OnClickListener() {
             public void onClick(View v) {
@@ -9570,12 +9622,21 @@ static EditText trgName;
             final int idx = show.get(j).intValue();
             Net.Hit h = hits.get(idx);
             LinearLayout lr = row();
-            final String sum = "#" + idx + " " + h.dir + " " + (h.host.length() == 0 ? "-" : h.host + ":" + h.port) + " " + kb(h.len) + "\n" + h.text + "\n" + h.hex + (h.extra.length() == 0 ? "" : "\n" + h.extra);
-            TextView t = tv(sum, 10, h.dir.startsWith("↑") ? TXT : SUB);
-            t.setSingleLine(true);
-            t.setOnClickListener(new View.OnClickListener() {
+            final String sum = "#" + idx + " " + h.dir + " " + (h.host.length() == 0 ? "-" : h.host + ":" + h.port) + " " + kb(h.len)
+                    + "\n—— 文本 ——\n" + (h.text.length() == 0 ? "(无可读文本)" : h.text)
+                    + "\n—— HEX ——\n" + h.hex + (h.extra.length() == 0 ? "" : "\n" + h.extra);
+            String preview = h.text == null ? "" : h.text.replace('\n', ' ').replace('\r', ' ');
+            if (preview.length() > 48) {
+                preview = preview.substring(0, 48) + "…";
+            }
+            LinearLayout col = col();
+            TextView t1 = tv("#" + idx + " " + h.dir + " " + (h.host.length() == 0 ? "-" : h.host + ":" + h.port) + " · " + kb(h.len), 10, h.dir.startsWith("↑") ? TXT : SUB);
+            TextView t2 = tv(preview.length() == 0 ? "(无可读文本，点进去看 HEX)" : preview, 9, SUB);
+            col.addView(t1);
+            col.addView(t2);
+            col.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    ask("包 #" + idx, "长按可复制，改包去下面规则区", sum, new Done() {
+                    ask("包 #" + idx, "长按可复制；想改这条去下面规则区点「规则」", sum, new Done() {
                         public void ok(String s) {
                             Io.copy(act, s);
                             toast("已复制");
@@ -9583,7 +9644,7 @@ static EditText trgName;
                     });
                 }
             });
-            lr.addView(t, lp(0, dp(30), 1));
+            lr.addView(col, lp(1, -2, 1));
             if (h.dir.startsWith("↑")) {
                 lr.addView(btn("重放", new View.OnClickListener() {
                     public void onClick(View v) {
@@ -9591,6 +9652,17 @@ static EditText trgName;
                         toast(r > 0 ? "重发 " + r + "B" : "没有可用的连接或内容");
                     }
                 }), lp(dp(48), dp(28), 0));
+                lr.addView(btn("规则", new View.OnClickListener() {
+                    public void onClick(View v) {
+                        String frag = h.text.length() > 0 ? h.text.trim() : h.hex.replace(" ", "");
+                        if (frag.length() > 12) {
+                            frag = frag.substring(0, 12);
+                        }
+                        String kind = h.text.length() > 0 ? "text" : "hex";
+                        netRule.setText("out " + kind + " " + frag + "=>改成你要的值\n");
+                        toast("已填规则草稿，把右边新值改掉后点「应用规则」");
+                    }
+                }), lp(dp(44), dp(28), 0));
                 String cu = curlOf(h);
                 if (cu.length() > 0) {
                     lr.addView(btn("curl", new View.OnClickListener() {
@@ -9711,7 +9783,7 @@ static EditText trgName;
             for (int i = 0; i < Net.ruleCount(); i++) {
                 final int fi = i;
                 LinearLayout lr = row();
-                lr.addView(btn("换" + i, new View.OnClickListener() {
+                lr.addView(btn("换" + i + "(" + Net.ruleHit(i) + ")", new View.OnClickListener() {
                     public void onClick(View v) {
                         Net.toggleRule(fi);
                         render();

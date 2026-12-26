@@ -69,8 +69,20 @@ public class Ai {
         lastContent = "";
     }
 
+    public static synchronized void append(String role, String content) {
+        if (content == null || content.length() == 0) {
+            return;
+        }
+        hist.add(new Msg(role, content, ""));
+        trimHist();
+    }
+
     public static boolean busy() {
         return busy;
+    }
+
+    public static boolean isCancelled() {
+        return cancelled;
     }
 
     public static void stop() {
@@ -275,6 +287,97 @@ public class Ai {
             s = s.substring(0, 80);
         }
         return s;
+    }
+
+    public static String requestOnce(JSONArray msgs, StringBuilder reasoningOut) {
+        HttpURLConnection c = null;
+        StringBuilder content = new StringBuilder();
+        StringBuilder reasoning = new StringBuilder();
+        try {
+            JSONObject body = new JSONObject();
+            body.put("messages", msgs);
+            URL u = new URL(endpoint() + "/api/chat");
+            c = (HttpURLConnection) u.openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(25000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            OutputStream o = c.getOutputStream();
+            o.write(body.toString().getBytes("UTF-8"));
+            o.flush();
+            o.close();
+            int code = c.getResponseCode();
+            if (code == 429) {
+                throw new RuntimeException("请求太频繁被限流，稍后再试");
+            }
+            if (code >= 400) {
+                throw new RuntimeException("服务返回 HTTP " + code);
+            }
+            InputStream in = c.getInputStream();
+            BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (cancelled) {
+                    throw new RuntimeException("已停止");
+                }
+                if (line.length() == 0 || line.charAt(0) == ':') {
+                    continue;
+                }
+                if (!line.startsWith("data:")) {
+                    continue;
+                }
+                String data = line.substring(5).trim();
+                if (data.length() == 0 || "[DONE]".equals(data)) {
+                    continue;
+                }
+                JSONObject j;
+                try {
+                    j = new JSONObject(data);
+                } catch (Throwable t) {
+                    continue;
+                }
+                JSONArray ch = j.optJSONArray("choices");
+                if (ch == null || ch.length() == 0) {
+                    continue;
+                }
+                JSONObject first = ch.optJSONObject(0);
+                if (first == null) {
+                    continue;
+                }
+                JSONObject d = first.optJSONObject("delta");
+                if (d == null) {
+                    continue;
+                }
+                String dc = d.optString("content", "");
+                String dr = d.optString("reasoning", "");
+                if (dc.length() > 0) {
+                    content.append(dc);
+                }
+                if (dr.length() > 0) {
+                    reasoning.append(dr);
+                }
+            }
+            try {
+                br.close();
+            } catch (Throwable t) {
+            }
+            if (reasoningOut != null) {
+                reasoningOut.append(reasoning.toString());
+            }
+            return content.toString();
+        } catch (RuntimeException re) {
+            throw re;
+        } catch (Throwable t) {
+            throw new RuntimeException("网络或读取失败：" + shortMsg(t));
+        } finally {
+            if (c != null) {
+                try {
+                    c.disconnect();
+                } catch (Throwable t) {
+                }
+            }
+        }
     }
 
     public static String chat(String prompt) {

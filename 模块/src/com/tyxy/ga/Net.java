@@ -53,6 +53,7 @@ public class Net {
     public static final ArrayList<Hit> HITS = new ArrayList<Hit>();
     public static final ArrayList<String> DNS = new ArrayList<String>();
     public static final ArrayList<R> RULE = new ArrayList<R>();
+    public static final java.util.LinkedHashMap<String, String> BOOK = new java.util.LinkedHashMap<String, String>();
 
     public static class R {
         public String dir = "out";
@@ -490,6 +491,15 @@ public class Net {
     public static int ruleCount() {
         synchronized (RULE) {
             return RULE.size();
+        }
+    }
+
+    public static int ruleHit(int idx) {
+        synchronized (RULE) {
+            if (idx < 0 || idx >= RULE.size()) {
+                return 0;
+            }
+            return RULE.get(idx).hits;
         }
     }
 
@@ -1096,6 +1106,88 @@ public class Net {
                 for (int i = 0; i < DNS.size(); i++) {
                     b.append(DNS.get(i)).append('\n');
                 }
+            }
+        }
+        return b.toString();
+    }
+
+    public static ArrayList<String> hitsView(int limit, String dir, String q) {
+        ArrayList<String> out = new ArrayList<String>();
+        ArrayList<Hit> ls = snapshot();
+        String ql = q == null ? "" : q.trim().toLowerCase(Locale.US);
+        boolean up = dir != null && dir.startsWith("↑");
+        for (int i = ls.size() - 1; i >= 0 && out.size() < limit; i--) {
+            Hit h = ls.get(i);
+            if (dir != null && dir.length() > 0) {
+                boolean isUp = h.dir.startsWith("↑");
+                if (up != isUp) {
+                    continue;
+                }
+            }
+            if (ql.length() > 0) {
+                String all = (h.host + " " + h.text + " " + h.hex).toLowerCase(Locale.US);
+                if (all.indexOf(ql) < 0) {
+                    continue;
+                }
+            }
+            String preview = h.text == null ? "" : h.text.replace('\n', ' ').replace('\r', ' ');
+            if (preview.length() > 60) {
+                preview = preview.substring(0, 60) + "…";
+            }
+            out.add("#" + i + " " + h.dir + " " + (h.host.length() == 0 ? "-" : h.host + ":" + h.port) + " " + h.len + "B" + (preview.length() == 0 ? "" : " · " + preview));
+        }
+        return out;
+    }
+
+    public static String markBook(String q) {
+        String ql = q == null ? "" : q.trim();
+        if (ql.length() == 0) {
+            return "ERR: 关键字为空";
+        }
+        ArrayList<Hit> ls = snapshot();
+        String val = "";
+        for (int i = ls.size() - 1; i >= 0; i--) {
+            Hit h = ls.get(i);
+            if ((h.text + " " + h.hex).toLowerCase(Locale.US).indexOf(ql.toLowerCase(Locale.US)) >= 0) {
+                val = extractNumber(h.text.length() > 0 ? h.text : h.hex);
+                break;
+            }
+        }
+        if (val.length() == 0) {
+            return "没在最近的包里找到含「" + ql + "」的内容";
+        }
+        String prev = BOOK.get(ql);
+        BOOK.put(ql, val);
+        if (prev == null) {
+            return "已标记「" + ql + "」当前值=" + val + "；游戏内变动后再点一次可对比差值";
+        }
+        return "「" + ql + "」上次=" + prev + " 当前=" + val + " 差值=" + diffNum(prev, val);
+    }
+
+    static String extractNumber(String s) {
+        if (s == null) {
+            return "";
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("-?\\d+(\\.\\d+)?").matcher(s);
+        return m.find() ? m.group() : "";
+    }
+
+    static String diffNum(String a, String b) {
+        try {
+            double da = Double.parseDouble(a);
+            double db = Double.parseDouble(b);
+            double d = db - da;
+            return (d > 0 ? "+" : "") + (d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d));
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    public static String bookSnapshot() {
+        StringBuilder b = new StringBuilder();
+        synchronized (BOOK) {
+            for (java.util.Map.Entry<String, String> e : BOOK.entrySet()) {
+                b.append(e.getKey()).append(" = ").append(e.getValue()).append('\n');
             }
         }
         return b.toString();

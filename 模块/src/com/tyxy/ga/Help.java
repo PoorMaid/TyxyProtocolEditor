@@ -24,7 +24,7 @@ public class Help {
         {"tr", "翻译", "应用内翻译开关、目标语言、翻一段文字、OCR 认字再翻；外服界面和英文网页看不懂时用"},
         {"box", "容器联动", "换主题、改作用域、设密码、看模块、把容器拉到前台；全都落在两份容器共用的 LizardBox 配置上，改完两边实时同步"},
         {"mcp", "接口自身", "认证、级别、传输、错误码、怎么接"},
-        {"ai", "内置 AI", "直连免登录接口对话；脚本 ai(prompt) 或 ai.chat 返回回答文本，不写本机数据"}
+        {"ai", "内置 AI", "对话即可自主操作：AI 自己调工具完成搜索/改值/冻结/抓包/规则/注入等，多轮执行后汇报结果"},
     };
 
     static final String[][] ARG = {
@@ -256,6 +256,15 @@ public class Help {
             }
             if (id.equals("mem")) {
                 r.put("quick", "改数值：mem.setType 定类型，mem.search 搜，mem.refine 筛，mem.write 写");
+            }
+            if (id.equals("ai")) {
+                r.put("quick", "直接说需求，AI 自己选工具多轮执行；动作和结果列在对话里，越权操作会被拒绝");
+                r.put("how", new JSONArray()
+                        .put("两种入口：ai.chat 只问答不动手；ai.agent（脚本 aiAgent(prompt)）会自主调工具完成任务")
+                        .put("授权边界：AI 能调的工具不超过当前接口级别（0 只读 / 1 常规 / 2 全权），L2 工具在 L0/L1 下直接拒绝")
+                        .put("可用动作覆盖：内存搜索/读写/冻结、网页取值/改值/锁定、抓包看包 net.hits、改包规则 net.rule.*、注入开关 inj.*、点按 tap.*、文件 fs.*、资源 res.*、脚本 pack.* 等")
+                        .put("结果可见：每步「工具名 参数 → 结果」作为动作气泡列出；工具结果回填给模型后继续下一步，最多 6 轮")
+                        .put("提示：让 AI 动手前先把授权级别开到对应档位；只读档下它只能看不能改，失败会如实说明"));
             }
             if (id.equals("pack")) {
                 r.put("quick", "先 script.fn 看有哪些内置函数，再 script.run 跑；要长期用的就用 pack.new 存成脚本集，pack.run 一键跑");

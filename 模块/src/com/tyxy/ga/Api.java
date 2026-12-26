@@ -78,6 +78,9 @@ public class Api {
                 && !m.startsWith("web.scroll") && !m.startsWith("web.cookie"))) {
             return 0;
         }
+        if (m.startsWith("net.hits") || m.startsWith("net.dns")) {
+            return 0;
+        }
         if (m.startsWith("ai.")) {
             return 0;
         }
@@ -116,6 +119,7 @@ public class Api {
         add(arr, "mem.engine", "识别当前应用引擎并给建议", "{}", 0);
         add(arr, "script.fn", "脚本能用的全部内置函数清单（名字 + 参数 + 一句说明），写脚本前先查这个", "{\"q\":\"http\"}", 0);
         add(arr, "ai.chat", "向内建 AI 提问并返回回答文本，免登录直连；不写本机数据", "{\"prompt\":\"这个数值一般该怎么找\"}", 0);
+        add(arr, "ai.agent", "让 AI 自主完成任务：它会自己调工具（搜索/改值/冻结/抓包/规则/注入等），多轮执行后返回结论；受当前授权级别约束", "{\"prompt\":\"把当前页面金币改成 99999 并锁住\"}", 0);
         add(arr, "script.run", "运行一段脚本（脚本可用模块全部函数）", "{\"code\":\"toast(1)\"}", 1);
         add(arr, "script.stop", "停止正在跑的脚本", "{}", 1);
         add(arr, "script.log", "脚本运行日志", "{}", 0);
@@ -236,6 +240,9 @@ public class Api {
         add(arr, "ui.panel", "开关面板或切页：open/close/toggle，tab 0-4", "{\"act\":\"open\",\"tab\":0}", 1);
         add(arr, "hook.matrix", "看所有已挂钩子、成败和改结果型冲突", "{}", 0);
         add(arr, "hook.off", "按矩阵里的 key 关掉一层钩子", "{\"key\":\"Inj.notoast#Toast#show\"}", 2);
+        add(arr, "net.hits", "非浏览器抓包记录：最近 N 条请求/回包，可按方向(↑/↓)和关键字筛，看抓到了什么", "{\"limit\":30,\"dir\":\"\",\"q\":\"\"}", 0);
+        add(arr, "net.dns", "抓到的 DNS 域名解析记录", "{}", 0);
+        add(arr, "net.mark", "定位对比：标记关键字当前出现的数值；游戏内变动后再调一次返回上次/当前/差值", "{\"q\":\"金币\"}", 1);
         add(arr, "net.rule.list", "看当前改包规则、命中次数和写法说明", "{}", 0);
         add(arr, "net.rule.apply", "整表替换规则，一行一条", "{\"text\":\"out text 100=>99999\"}", 2);
         add(arr, "net.rule.add", "追加一条规则，可在末尾 @主机:端口 限定目标", "{\"line\":\"out hex 01=>02 @*:443\"}", 2);
@@ -716,6 +723,14 @@ public class Api {
         if ("ai.chat".equals(m)) {
             String q = p == null ? "" : p.optString("prompt", "");
             String r = Ai.chat(q);
+            if (r.startsWith("ERR:")) {
+                throw new RuntimeException(r.substring(4));
+            }
+            return r;
+        }
+        if ("ai.agent".equals(m)) {
+            String q = p == null ? "" : p.optString("prompt", "");
+            String r = Agent.chatSync(q);
             if (r.startsWith("ERR:")) {
                 throw new RuntimeException(r.substring(4));
             }
@@ -1947,6 +1962,39 @@ public class Api {
         if ("hook.off".equals(m)) {
             JSONObject o = new JSONObject();
             o.put("result", Matrix.uninstallHint(p.optString("key", "")));
+            return o;
+        }
+        if ("net.hits".equals(m)) {
+            JSONObject o = new JSONObject();
+            int limit = p == null ? 30 : Math.min(200, Math.max(1, p.optInt("limit", 30)));
+            JSONArray arr = new JSONArray();
+            for (String line : Net.hitsView(limit, p == null ? "" : p.optString("dir", ""), p == null ? "" : p.optString("q", ""))) {
+                arr.put(line);
+            }
+            o.put("count", arr.length());
+            o.put("hits", arr);
+            return o;
+        }
+        if ("net.dns".equals(m)) {
+            JSONObject o = new JSONObject();
+            JSONArray arr = new JSONArray();
+            synchronized (Net.DNS) {
+                for (String d : Net.DNS) {
+                    arr.put(d);
+                }
+            }
+            o.put("count", arr.length());
+            o.put("dns", arr);
+            return o;
+        }
+        if ("net.mark".equals(m)) {
+            JSONObject o = new JSONObject();
+            String r = Net.markBook(p == null ? "" : p.optString("q", ""));
+            if (r.startsWith("ERR:")) {
+                throw new RuntimeException(r.substring(4));
+            }
+            o.put("result", r);
+            o.put("book", Net.bookSnapshot());
             return o;
         }
         if ("net.rule.list".equals(m)) {
