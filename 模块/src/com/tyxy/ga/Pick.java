@@ -15,7 +15,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -105,10 +104,7 @@ public class Pick {
                 WORDS.add("无限金币");
                 return;
             }
-            byte[] d = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(d);
-            fi.close();
+            byte[] d = Io.readBytes(f);
             String[] ls = new String(d, "UTF-8").split("\n");
             for (int i = 0; i < ls.length; i++) {
                 if (ls[i].trim().length() > 0) {

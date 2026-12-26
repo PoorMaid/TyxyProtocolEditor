@@ -71,23 +71,62 @@ public class Io {
         }
     }
 
+    static byte[] readBytes(File f) {
+        if (f == null || !f.exists()) {
+            return new byte[0];
+        }
+        FileInputStream fi = null;
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        try {
+            fi = new FileInputStream(f);
+            byte[] b = new byte[4096];
+            int n;
+            while ((n = fi.read(b)) > 0) {
+                bo.write(b, 0, n);
+            }
+        } catch (Throwable t) {
+        } finally {
+            try {
+                if (fi != null) {
+                    fi.close();
+                }
+            } catch (Throwable e) {
+            }
+        }
+        return bo.toByteArray();
+    }
+
     static ArrayList<String> readLines(File f) {
         ArrayList<String> out = new ArrayList<String>();
+        if (f == null || !f.exists()) {
+            return out;
+        }
+        FileInputStream fi = null;
         try {
-            if (!f.exists()) {
-                return out;
-            }
             byte[] b = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(b);
-            fi.close();
-            String[] ls = new String(b, "UTF-8").split("\n");
+            fi = new FileInputStream(f);
+            int n = 0;
+            while (n < b.length) {
+                int r = fi.read(b, n, b.length - n);
+                if (r < 0) {
+                    break;
+                }
+                n += r;
+            }
+            String[] ls = new String(b, 0, n, "UTF-8").split("\n");
             for (int i = 0; i < ls.length; i++) {
                 if (ls[i].trim().length() > 0) {
                     out.add(ls[i]);
                 }
             }
         } catch (Throwable t) {
+        } finally {
+            try {
+                if (fi != null) {
+                    fi.close();
+                }
+            } catch (Throwable e) {
+            }
         }
         return out;
     }

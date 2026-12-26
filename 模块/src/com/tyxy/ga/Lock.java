@@ -3,7 +3,6 @@ package com.tyxy.ga;
 import android.app.Activity;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.util.ArrayList;
 
 public class Lock {
@@ -51,10 +50,7 @@ public class Lock {
             if (!f.exists()) {
                 return;
             }
-            byte[] buf = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(buf);
-            fi.close();
+            byte[] buf = Io.readBytes(f);
             String[] ls = new String(buf, "UTF-8").split("\n");
             for (int i = 0; i < ls.length; i++) {
                 String s = ls[i].trim();

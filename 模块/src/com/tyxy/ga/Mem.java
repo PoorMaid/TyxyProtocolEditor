@@ -1303,6 +1303,7 @@ public class Mem {
         for (int k = 0; k < nt; k++) {
             th[k] = new Thread(new Runnable() {
                 public void run() {
+                    try {
                     long[] hit = new long[4096];
                     while (!cancel) {
                         int i = cur.getAndIncrement();
@@ -1336,6 +1337,10 @@ public class Mem {
                         }
                         done.addAndGet(end - ch.get(i)[0]);
                         progress = (int) (done.get() * 100 / Math.max(1, total));
+                    }
+                    } catch (Throwable t) {
+                        cancel = true;
+                        Crash.log("nscan", t);
                     }
                 }
             }, "tyxy-nscan-" + k);
@@ -2798,6 +2803,7 @@ public class Mem {
             final ArrayList<long[]> bag = bags.get(q);
             ts[q] = new Thread(new Runnable() {
                 public void run() {
+                    try {
                     long[] buf = new long[4096];
                     while (!chainCancel) {
                         int i = cur.getAndIncrement();
@@ -2825,6 +2831,10 @@ public class Mem {
                             }
                             pos = buf[(n - 1) * 2] + step;
                         }
+                    }
+                    } catch (Throwable t) {
+                        chainCancel = true;
+                        Crash.log("chain", t);
                     }
                 }
             }, "tyxy-chain-" + q);

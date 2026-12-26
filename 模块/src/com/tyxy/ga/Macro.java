@@ -3,7 +3,6 @@ package com.tyxy.ga;
 import android.app.Activity;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.util.ArrayList;
 
 public class Macro {
@@ -122,10 +121,7 @@ public class Macro {
             if (!f.exists()) {
                 return;
             }
-            byte[] b = new byte[(int) f.length()];
-            FileInputStream fi = new FileInputStream(f);
-            fi.read(b);
-            fi.close();
+            byte[] b = Io.readBytes(f);
             String[] ls = new String(b, "UTF-8").split("\n");
             for (int i = 0; i < ls.length; i++) {
                 String s = ls[i].trim();
@@ -236,6 +232,8 @@ public class Macro {
                             sleep(gap);
                         }
                     }
+                } catch (Throwable t) {
+                    Crash.log("macro", t);
                 } finally {
                     run = false;
                 }

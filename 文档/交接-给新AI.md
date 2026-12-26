@@ -1,4 +1,282 @@
-# 交接：蜥蜴免root修改器（v3.36 / 32 容器 v2.20 / 模块 v12.55）
+# 交接：蜥蜴免root修改器（v3.50 / 32 容器 v2.34 / 模块 v12.64 / 特效 v1.8）
+
+## 0.-19 本轮（v3.50 / 2.34 / 12.64 / 1.8）——动态模板、Logs 层、失败汇总双端、指纹与清理
+
+**动态模板（模板引用分组）**
+- 文件第一行决定类型：`# 作用域模板 名` = 快照，`# 作用域模板 名 @grp=组` = 动态。
+- `Tpl.of()` 是唯一解析入口：动态且分组在 → `Grp.members(g)`；分组没了 → 退回文件里的快照（存动态时会同时写一份当时的快照，就是为了这个兜底）。
+- 缓存键 = `路径|组名@groups.txt mtime`。**凡是动态数据，缓存键都必须带数据源 mtime**，否则分组改了模板不跟。
+- `Grp.members(g)` 是分组与模板之间唯一连接点；不要在界面里用 `apps()` + `Grp.of(p)` 现算（那是「容器内可见应用」的语义，和「名单」不同，混用会导致动态模板漏掉未安装的包）。
+- 32 侧只在 `grpFilter` 非空时提供「存成动态模板”，因为它没有独立的分组管理页。
+
+**日志层 Logs（64）**
+- `Logs.read` 上限 200KB；`Box.readText` 已转发过去，别再写第二份读文件。
+- `Logs.bad(dirs,maxDir,maxPer)` 命中四类：`失败点 `、` fail `、`scope skip`、`fatal `。
+- badPage 已改为 `Perf.bg` 扫 + `h.post` 上屏，并给每个应用挂「看完整启动日志」（`showModLog(dir,name)`）。32 的对应页是 `badPage32()`，用可滚动对话框呈现（32 没有页面栈）。
+
+**模块 12.64**
+- `Scope.fp()`：条数 + `hashCode & 0xfffff`，用于和容器侧名单对照同不同源。`*`/`none`/空 直接返回中文。
+
+**特效 1.8**
+- `pruneSkip()` 逐个 `getPackageInfo` 判在装；注意这会在主线程做包管理查询，名单量级通常几十个，可接受；若要支持上千条，改走 `Perf.bg`（特效里没有 Perf，需要自己起线程）。
+
+**踩坑**
+- 32 的 K32 没有 `openPage/pageBody/actRow` 那套页面框架（它只有一个 `body` + `render()`），新增「页」要用对话框 + `ScrollView`，别照抄 64。
+- fx 的 SettingsActivity 里 `bp` 变量名已被占用，新增按钮别重名（本轮踩过）。
+
+
+
+## 0.-18 本轮（v3.48→3.49 / 2.32→2.33）——作用域键统一、模板自动规则、撤销、失败汇总
+
+**最重要的一条：作用域里一条记录有两种写法**
+- `包名@用户id` = 只对某一空间生效（容器手动勾选的写法）。
+- 纯 `包名` = 对所有空间生效（模板套用、外部导入的写法；模块 `Scope.inList` 会剥 `@` 再比）。
+- 所有判定/增删只许走 `tokPkg` / `hasPkg` / `dropPkg`（`Box.java` 静态方法）。上一版 `inScope` 只认 `包名@uid` 子串，导致模板套用后列表显示未勾、再点一次就两种写法并存——已修，别改回去。
+
+**模板自动规则**
+- `tplRule_<模块包名>` 存 `set.txt`；空串 = 跟随 `autoScope_<mp>`。
+- 新装扫描线程顺序：有规则 → 模板存在且含该包才放行；模板丢了 → `setTplRule(mp,"")` 回退并写日志。
+- 选完规则会问「现在套用吗（追加/替换）」，这是 `tplRulePick` 里的三段按钮，不是新函数。
+
+**撤销**
+- `snapScope(mp)` 在**每次** `tplApply` 开头调用（包括会被替换确认拦下的那次之前，所以确认取消后快照仍在，不影响）。
+- 快照值空串用 `#` 占位，因为 `Share.get` 对空值返回默认值，无法区分「空」与「没有」。
+- 只保留最近一次，不做历史栈。
+
+**替换确认**：`tplApply` 只算差异并弹窗，真正干活的是 `doTplApply`。往后再加「套用前检查」都加在 `tplApply` 里，别塞进 `doTplApply`。
+
+**注入失败汇总**：`badPage()` 扫 `modLogDirs0()`（按最后修改时间倒序的 `Download/TYXY/ga*` 目录），每目录最多 12 条、最多 12 个目录。行格式来自模块 `Boot.log`：`时间 包名 步骤`。
+
+**32 侧**：`snap32()` 抓的是「当前被注入的包名集合」，撤销时把每个应用对齐到这份集合（不是改 sp，是逐个 `setGa`）。
+
+**Tpl 缓存**：`Tpl.C` 用「文件 mtime」做键，超过 12 条整表清空；写模板后无需手动失效（`save` 改名会换 mtime）。若哪天改成追加写而不改名，记得手动清缓存。
+
+
+
+## 0.-17 本轮（v3.48 / 2.32 / 12.63 / 1.7）——作用域模板、两处去重、特效点选排除、日志带失败点
+
+**新板块：作用域模板（`Tpl`，两端各一份）**
+- 目录 `LizardBox/tpl/`，一个模板一个 `.txt`，一行一个包名，首行 `# 作用域模板 名字`。**64 与 32 读同一个目录**，写也只经 `Tpl.save/drop`，别在别处拼路径。
+- `Tpl.save` 是 `.tmp` 写完再 rename；`clean` 会剔掉 `/ \ : * ? " < > |` 之类并截 40 字。加模板相关功能时沿用这两个，不要直接 `FileOutputStream` 写正文件。
+- 模板**只存包名**，不记「属于哪个模块」。套用必须给目标模块：64 `tplApply(nm, mp, replace)`（`mp` 取 `MODS` 里的包名），32 `tplApply32(nm, replace)` 固定改辅助那条注入清单。
+- 64 入口两个：`settingsFeature()` 里「分组」小节下的 actRow，和内置模块页三张 `moduleCard` 之后（**不要插到两张卡中间**，会打断卡片组）。32 入口在 `Set32` 的软件功能页，故意不放 `more()`——`more()` 是 12 项索引式分发，插项要整体顺移，不值当。
+- `tplMenu` 现在是 9 项（0/1/2 追加到三个模块、3 三个都追加、4 替换辅助、5 查看、6 复制、7 清已卸载、8 删除）；`tplMenu32` 是 6 项。加项记得同步索引。
+- 模板跟着配置走：`exportCfg` 打 `config-tpl.zip`，`importCfg` 用 `unzipScopes(zip, Tpl.dir())` 解回来。`unzipScopes` 原本是给 `scope/` 用的，这里复用即可。
+
+**修**
+- 32「全选当前」原来只过滤 `onlyInj` 与搜索词，漏 `grpOk`，在分组里点全选会跨组误选 → 已补。
+- 32 `tplMenu32` 的「复制」不要调不存在的 `copy()`，直接用 `ClipboardManager`（32 里没有统一封装的 `copy`）。
+
+**性能**
+- 分组统计前的去重：两端 `groupStrip` / `groupManage(32)` 里 `ArrayList.contains` 全换 `LinkedHashSet`。以后凡是「先拿到不重复的包名列表再统计」的地方都这么写，不要再 n²。
+
+**特效 1.7**
+- `pickSkipApps()`：`getInstalledPackages(0)` 最多取 300 个，跳过 `com.tyxy.*`、自身与 `android`；保存走 `skip = 逗号拼接` → `save()` → `writeAll(level,hue,vib,press)` → `rebuild()`。手输入口保留，两种并存。
+
+**模块 12.63**
+- `Main.run` 的 `done` 行拼 `HookKit.badTop()`（没有失败时为空串，不输出）。`badTop` 最多 3 个带 `×N`，上限 24 个标签，别把整串失败点全塞进去。
+
+
+
+## 0.-16 本轮（v3.47 / 2.31 / 12.62 / 1.6）——分组闭环、变更记录、统计去重、特效跳过
+
+**分组这条线做成了闭环，改动都在 `Grp` 里，别在别处再写一遍**
+- `Grp.stat(ArrayList<String> pkgs)`：一次遍历返回 `组名→数量`，未分组用键 `""`。首页分组条、分组管理页的计数**必须**用它，不许双层循环。
+- `Grp.move(g, dir)`：`dir<0` 上移、其余下移，越界直接返回（不报错、不 toast，UI 侧不用判断边界）。
+- `Grp` 内部 `set/addGroup/rename/drop/move` 都会 `Audit.log(...)`，新增分组类动作时记得跟着记，否则「最近变更」会缺行。
+
+**Audit（新文件，两端各一份）**
+- 路径 `LizardBox/change.log`；`log()` 追加、超过 128KB 保留末 40KB；`tail(n)` 取末尾 n 行；`clear()` 删文件。
+- 只记「人做的事」，不要拿它当运行日志用（运行日志是 `log.txt` / 模块 `boot.txt`）。
+
+**64 容器**
+1. `batchGroupPick(clear)` + `batchGroup(g)`；批量第四排三个按钮（设分组 / 取消分组 / 全选这一组）。
+2. `groupMenu` 项数 7：0 只看 / 1 改名 / 2 上移 / 3 下移 / 4 删组 / 5 清空 / 6 取消。**再加项必须整体重排索引。**
+3. `exportCfg` 末尾把 `Grp.file()` 复制成 `groups-backup.txt`；`importCfg` 末尾读回并 `Grp.load(true)`。
+4. `changePage()`：诊断与日志里的「最近变更」，200 条 + 复制 + 清空。
+5. `exportSupport` 的 `g[]` 加了 `groups.txt`、`change.log`。
+
+**32 容器**
+1. `groupManage32` 列表末尾多了「管理分组（改名 / 删除 / 排序 / 清理）…」，值 `#`，进 `groupAdmin32()`；每组的动作在 `groupAct32(g)`（7 项：只看/改名/上移/下移/清空/删掉/取消）。
+2. 体检尾部三行：分组组数 + 文件在不在 + 最近 3 条变更。
+3. `diag()` 打包额外带 `groups.txt`、`change.log`（`extra[]` 与 `names[]` 必须等长）。
+
+**特效**
+- `skip=` 写在 `tyxy_fx.pack` 里，`Main.handleLoadPackage` 解析后命中就 `return`（在 scope 判定之后、`hooked=true` 之前）。
+- 设置页 `editSkip()` 会把中文逗号与空格规范化成英文逗号；`writeAll` 会重写整份 pack，所以 `skip` 必须一起写，否则保存样式时会把排除项冲掉。
+
+**模块**
+- `HookKit.badTags`（上限 24）+ `mark()` + `badTop()`（最多 3 个，重复带 `×N`）；`Panel.diagText()` 在 `bad>0` 时多一行「失败点：…」。
+
+## 0.-15 本轮（v3.46 / 2.30 / 12.61 / 1.5）——分组板块、搜索历史、缓存层、特效手感
+
+**新增一层数据：分组（不要另存）**
+- `Grp.java` 在 64 与 32 各一份（同语义，只差 package），统一读写 `/sdcard/LizardBox/groups.txt`：
+  `list=游戏,工具,社交,影音` + 每行 `包名=组名`。读缓存 2 秒，写临时文件再 `renameTo`（失败才删旧再改名）。
+- API：`list() / of(pkg) / set(pkg,g) / addGroup(g) / rename(a,b) / drop(g) / prune(installed) / unCount(list)`。
+- **禁止**再在 sp 或 `set.txt` 里存分组，否则两端会不一致（这条已写进《架构与分类》冲突表）。
+
+64 容器：
+1. `groupStrip(body)` 加在 `statsStrip` 之后，只有非搜索态显示；内容 `全部 / 未分组 N / 各组 N`，横向可滑；长按任意 chip 进 `groupManage()`；选中值存 sp `grpF`，失效自动回落「全部」（校验在 `groupStrip` 开头）。
+2. `groupPick(pkg,label)` 挂在 `menu()`（索引 4「设分组」）和 `appMenu()`（字符串分发「设分组」）。`menu()` 是按下标分发的，插入新项必须同步改下面所有 `w == n` 的编号——这次已经整体重排过。
+3. `groupManage()` / `groupMenu(g,cnt)`：设置 → 软件功能 →「分组管理」进入；支持只看 / 改名 / 删组 / 清空组 / 清理失效 / 新建。
+4. `pushHist/histList/histStrip`：sp `shist`，`[a][b]` 格式；搜索框「搜」按钮、回车、以及防抖生效且长度≥2 时记录；长按单条删除。
+5. `renderBatch` 的全选与列表都过 `grpOk`。
+6. 性能：`builtinCard` 改走 `biState/biAt` 缓存 20 秒（`refreshAll` 末尾 `biAt=0` 失效）；`statsStrip` 的裸线程改 `Perf.bg`。
+7. `recentList()` 上限 4 → 6。
+
+32 容器：
+1. `grpFilter` 初值取 `Share.get("grp32","")`；`groupStrip()` 放在底部控制条之后；`grpOk` 参与过滤；`capK` 加入 `grpFilter`（换组重置分批）。
+2. `groupPick` 用 `AlertDialog.setSingleChoiceItems` 的写法（32 没有 `pickSheet`）；`menu()` 是字符串分发，插入安全。
+3. `groupManage32()` 进 `more()` 第 10 项；`Set32` 软件功能页也有入口。注意 `more()` 是按下标分发，这次把后面两项顺移了。
+4. `hist32/pushHist32/histStrip32` 走 `set.txt` 的 `shist32`。
+5. `recentPkgs()` 加 `recentCache/recentAt` 3 秒缓存；`pushRecent` 与「清空」都会把 `recentCache=null`。
+
+模块：
+1. `diagText()` 多一行 `钩子：成功 N · 失败 M · 内存：堆 用/上限 MB`（用 `HookKit.ok()/bad()` 与 `Perf.mem()`）。
+2. `Perf.threads()` 加 5 秒快照缓存（`tCache/tAt`），避免反复抓全量栈。
+
+特效：
+1. 新增 `size`(85/100/120) / `glow`(手指光点) / `hold`(长按蓄力) 三组参数，`tyxy_fx.pack` 里写 `size=/glow=/hold=`；`Main` 解析后传给 `Touch`。
+2. `Touch.sk()` 统一缩放；`holdOn` 用 `downAt/holdAt` 每 240ms 补一个环；`glowOn` 在指尖画三层光点。
+3. `Main.detectLow()`：`isLowRamDevice` / 总内存 < 2.5G / 密度 ≤ 240dpi 判低配，`Touch.cap()` 砍到 2/3、同屏特效收窄。
+
+## 0.-14 本轮（v3.45 / 2.29 / 12.60）——只装一个、模块线程进框架、32 最近打开与分批
+
+**安装形态（重要，别搞反）**：整合包不是五个都装。只装主容器；辅助/特效/翻译在主应用 assets 里，启动时自动释放安装进容器；模块版本落后时 `checkModFresh()` 触发 `refreshAll()` 自动覆盖。32 内核是唯一需要装到手机的一次性动作（`installKernel()`）。
+
+64 容器：
+1. 新增 `builtinCard(body)`：首页 guideCard 之后，仅在「容器内模块落后/没装」或「32 内核没装」时出现；模块落后给「补齐模块」→`refreshAll()`，内核缺失给「装 32 位内核」→`installKernel()`；两样就绪自动不显示。判据：`assetVC("fz|fx|tr.apk")` 与 `Bb.moduleVC(...)` 比较 + `kernel32()`。`moduleVC` 返回值：`-1` 没装、`0` 已装但版本未知、`>0` 已装版本号；判落后只在 `>0 且 < 内置版本` 时成立，`0` 不报落后。
+2. `iconAsync` 内部由 `iconPool.execute` 改为 `Perf.io(...)`（单线程取图），`iconPool` 字段保留不再使用。
+
+32 容器：
+3. 最近打开：`recentPkgs()` / `pushRecent(pkg)` / `labelOf(pkg)` / `recentStrip()`；`launchApp` 里 `pushRecent(pkg)`；数据键 `recent32`（`Share.get/put`，逗号分隔，最多 8，自动过滤已卸载）。`render()` 里 `modsStrip()` 后调用 `recentStrip()`。
+4. 应用详情增强：`appInfo()` 增「注入作用域 / 数据大小 / 容器内容合计 / 专属作用域文件」；新增 `human(long)`、`dirSize(File)`。
+5. 分批渲染：`renderCap`(默认 16) + `capKey`（`q32|onlyInj|sortMode|bmode` 变则重置）+ 底部「再显示 16 个（还有 N 个）」。循环条件由 `vis.size()` 改为 `lim`。
+
+模块：
+6. 新增 `Perf.java`（bg/io/post/later/reg/trim/threads/threadCount，3 路池 + 1 路 IO + 20 秒回收）。
+7. `Perf.threads()`：读 `/proc/self/status` 的 `Threads:` + `Thread.activeCount()` + `getAllStackTraces()` 按线程名前缀聚类（≥2 个才列，最多 6 组）+ 后台池排队/在跑。接在 `Panel.diagText()` 末尾「线程：」一行。
+8. 注入耗时：`Main.run()` 里 `tStart` 记录，收尾写 `Boot.log(pkg,"done Nms")`（变量名不能用 t0，会与已有 catch 参数冲突）。面板 `costText()` 从 boot 尾部 120 行抓最多 5 个 `done Nms`，显示「最近注入耗时」。
+9. 注意 `diagText()` 里 `Ball.state()` 只出现一次，拼接用 `+ "\n"` 续行。
+
+## 0.-13 本轮（v3.44 / 2.28 / 12.59）——僵尸球自愈、32 列表手感、作用下可体检可备份、线程统一
+
+**先看 `架构与分类.md`**：四件套分层、状态单一来源、线程模型、冲突对照、本轮改动落点索引都在那份。
+
+模块（12.59）：
+1. `Ball.tap()` 开头自检 `view.isAttachedToWindow()`，为假判定僵尸态：`hide()` → `show(cur(), pkg)`，一次点击即恢复开面板（`last` 记「球是僵尸态，已重建」）。
+2. `Ball.keep()` 每轮检查 attached，连续 2 轮不在就静默重建（`ghostN` 计数），不产生视觉跳动。
+3. `Ball.hide()`：`wm.removeView` 失败时把 view 置 `GONE` 并记 `last`；deco 分支改判 `getParent() instanceof ViewGroup`，移除后 `postInvalidate()`，失则置 `GONE`。`wm` 置空。
+4. `Scope.installed()` / `Scope.ghost()`（总表+专属文件里写了但整机没装的包）/ `Scope.prune()`（只删失效项，`*`/`none` 原样保留，重写总表）。
+5. `Panel.diag()` 新增「作用域里写了但本机没装的包：N 个」+ 前 12 个包名 + 「清掉这些失效包名」。
+
+64 容器（3.44）：
+6. `apps(u)`：12 秒 TTL；有旧值就**先返旧值** + `refreshAppsAsync()` 后台刷，刷完 `post` 重绘；无缓存才同步取一次。`appCache` 读写加 `synchronized`。
+7. `appGen` 代际：`dropApps()` 自增并在同步块里 clear；后台刷新 put 前校验代际，不符即丢弃。
+8. `exportCfg()` 追加把 `LizardBox/scope/*.txt` 打成 `LizardBox/config-scope.zip`；`importCfg()` 恢复后调 `unzipScopes()` 解压回 `scope/`。
+9. `scopeGhost()` / `pruneScope()` / `readSmall()` / `scopeFile()`；`injPage()` 新增「作用域里的失效包」+ 清理按钮 + 「后台线程池」状态行。
+10. `onCreate` 里 `Perf.reg(...)` 注册清理器（iconCache/localIcons/localCache/appCache）；`allStop()` 开头 `Perf.trim()`。
+11. 新增 `Perf.java`（3 路 bg + 1 路 io + post + reg/trim + stat，20 秒空闲回收）。
+
+32 容器（2.28）：
+12. 搜索框常驻 `searchWrap`（`build` 里建，`render` 只切可见性），180ms 防抖，右侧「×」清空；
+13. 图标懒加载：`icoCache` + `iconViews`（按包名注册）+ `int iconGen` + `fillIcons(list,gen)`（走 `Perf.io`）；
+14. 搜索 `#` 前缀只搜包名；排序 4 档（名称 A-Z / Z-A / 已注入优先 / 默认）；筛选「只看注入」；
+15. 批量管理：`bmode` / `bpick` / `bcnt` / `batchBar()` / `batchDo(what)` / `togglePick(pkg, ck)`（局部更新，不重建整页）；动作 = 勾作用域/撤作用域/停止/卸载；
+16. 长按「作用域明细」`scopeDetail()`：判定 + 总表是否含 + 专属文件是否存在及内容 + 可复制；
+17. 15 处裸 `new Thread` 全部改 `Perf.bg`（Perf 提供 `bg(..,String)` 重载兼容带名字的线程）；`memOpt()` 收尾清 `icoCache`/`iconViews` 并 `Perf.trim()`；`onCreate` 注册清理器；`Set32` 诊断页加「线程池」行。
+
+构建顺序（不变）：模块 → 32 内核 → 主容器；主容器构建会把最新 kernel32 与 fz 打进 assets，已 md5 逐个核验。
+
+## 0.-12 本轮（v3.43 / 2.27 / 12.58）——僵尸球空闲撤、一键放行、真实注入标签
+
+模块：
+1. `Ball.keep()` 新增空闲撤球：`topResumed()` 连续 8 次（≈24s，每 3s 一次）为 null 且 `resProven` 为真 → `hide()`；`resProven` 只在 topResumed 成功返回过时置真，防某些 ROM 反射失效误撤。`hide()` 置 `on=false` → guard 转回 probe，`onResume` hook 会重建球，不会永久消失。
+2. 面板「注入」页：判定被拦时出现「一键放行」→ `allowMe()` 写 `LizardBox/scope/<pkg>.txt`（保留原内容，只补 `com.tyxy.ga`），失败回报原因（多为存储权限）。
+3. `diagText()` 末尾追加 `悬浮球：` + `Ball.state()`（已有方法，输出 `on/deco/x/y/last`）。注意 `Ball.state()` 原本就存在，别再新增同名方法。
+
+64 容器：
+4. `appCard()` 标签由"是否已装模块"（`isXpPkg`）改为"是否在该应用的作用域"（`inScope("com.tyxy.ga",pkg,user)`），亮绿「注入中」；`xp` 形参保留但不再决定标签。
+5. `injPage()` 新增「没勾进辅助模块的应用」行（`missText()` 拼前 6 个名）+ 「去把 N 个勾上」→ `scopePage("com.tyxy.ga")`。
+6. 内置模块页三张卡副标题追加 `作用域 N 个`（复用 `scopeText(mp)`）。
+7. 批量页新增「重启选中的」→ `batchRun(3)`（kind=3 走 `Bb.stop` 并计成功）。
+
+32 容器：
+8. `more()` 扩到 11 项，第 9 项「重启已注入的应用」`restartInj()`（遍历 `apps` + `injGa` 过滤 + `Bb.stop`）；原「打开 64 位修改器」/「这个容器能做什么」顺延到 9/10。
+9. 诊断页（`p==7`）新增 `注入作用域：N / M 个应用`。
+
+
+## 0.-11 本轮（v3.42 / 2.26 / 12.57）——注入取证、作用域一键补齐、性能
+
+模块：
+1. `Scope.why(pkg)` 返回人话原因（总表空/`*`/`none`/命中/未命中/专属作用域含不含本模块）。
+2. `Main.run()` 每进程写 `包名 scope ok|skip · 原因 · 作用域表路径 · uid=`，球不出现先看这行。被拦时不再静默 return。
+3. `Boot.log()` 同 key 3 秒去重、超 200 条清空；`Ball.keep()` 心跳写盘 3s→12s（判活阈值 20s 不变）。
+4. 面板新标签「注入」（`T_DIAG` + `TN` 追加 + `main[]` 加入 + `render0` 分支 + `diag()`）：显示包名/版本/作用域判定与原因/表路径/总开关/白名单/安全模式/失败次数 + `boot.txt` 尾部 22 行，按钮「刷新」「复制全部」；`FIND` 加 4 条索引。注意 `Boot.tail(n)` 返回 `ArrayList<String>`（新增 `bootTailText(n)` 拼字符串），`copy(txt,what)` 是两参数。
+
+64 容器：
+5. `match()` 支持 `#` 前缀只搜包名；`renderContainer()` 150ms 合并节流（`lastRenderAt`/`renderQueued`）。
+6. 批量页新增「勾作用域/撤作用域」→ `batchScopePick()` → `batchScope(mp,add)`（`picked` 是 `HashSet<String>`，用 iterator，不能 get(i)）。
+7. 首页 `scopeMissCount()` 提示行（`inScopeVal()` 判 `pkg@uid` 与纯包名都算命中）+ 内置模块页「一键补全作用域」（三模块 `scopeSetAll(mp,true)`）。
+8. 应用长按菜单（`xp` 为真时）多「加进/移出辅助作用域」，走 `scopeToggle()`。
+9. 作用域页三态筛选 `scopeFilter`（全部/只已勾/只未勾），标题显示已勾数。
+10. 翻译页新增忽略词 `x=`、词典 `d=`、按应用指定语言 `p=`、源→目标 `lp=` 四项，全部直接 `trConfSet` 写同一份 `hz_set.conf`；新增 `trBrief(key)` 摘要。
+
+11-1. 首页 32 区块（`b32Section`）新增「进 32 位容器」actRow → `open32()`；`recentList()`/置顶列表/`b32list()`/`scopeEntries()`/批量列表与全选 五处补 `isBuiltin()` 过滤（翻译模块此前会漏到最近打开里）。
+
+32 容器：
+11. 顶部「有 N 个应用没进注入作用域」提示 + 「全部勾上」`setGaAll()`（写 `com.tyxy.ga=*`，并给每个专属作用域文件补本模块）。
+12. 卡片显示「已注入」标记：`loadScopeCache()` 在刷新线程里读 `xp_scope.txt` + `scope/` 目录一次，`injGa(pkg)` 内存判定（专属文件优先）。
+13. 长按菜单「加进/移出注入作用域」→ `setGa(pkg,on)`，专属文件优先、否则改总表（从 all 转 list 时先用 `apps` 全量铺底）。
+14. 性能：`icoCache` 按包名缓存图标、`scanning` 并发保护、绘制异常 `try/finally` 复位；`readAll(File)` 统一读文件。
+15. 设置→数据与备份新增「导出应用清单」`expList()` + `dirSize()`，产出 `LizardBox/清单-32.txt`。
+
+
+## 0.-10 本轮（v3.41 / 2.25 / 12.56）——32 模块日志 + 串页根因
+1. 32 新增「模块日志」：`logRoot()`/`logDirs()`（扫 `Download/TYXY/ga*`）、`beat()`/`beatTxt()`（`inj_ball.ts` mtime 判球活）、`tail(File,int)`（RandomAccessFile 取尾部 12KB 再截行）、`modLogs()` 列表页、`modLogDetail()` 详情页（boot 60 行 + ui 40 行 + 复制）、`clearLogs()`。入口在 `more()` 第 4 项；菜单已扩到 10 项（索引 0-9，`open64`/`stateCard` 顺延到 8/9）。
+2. **串页根因（重要）**：`scopePage()` 原来写死 `tab = 0` + `bodies[0]`，从设置页（tab=2）进作用域时内容被画进容器页 body，切回容器页就看到设置页标题。已改为 `bodies[tab == 2 ? 2 : 0]` 且不再改 tab。
+3. **兜底**：`secTarget()` 增加父链校验——`secBody` 必须能沿 `getParent()` 走到 `pages[tab]`，否则回退 `bodies[tab]` 并把 `secBody` 置回。任何异步/新子页都写不串 tab。
+4. 作用域页标题按模块显示（辅助/触控特效/翻译），不再固定「辅助模块」。
+5. 作用域页「新装应用自动勾上」由全局 `autoScope`（且只写 sp）改为 per-module `autoScope_<包名>` + 同时写 Share，复用已有 `autoOn()/setAutoOn()` 语义。
+6. 版本：32 容器 2.24→2.25(78)、主容器 3.40→3.41(104)。
+
+## 0.-9 本轮（v3.40 / 2.24 / 12.56）——常驻守护落地
+1. **键位拆分（重要）**：`keep` = 常驻保活通知，两端共用；`guard` = 32 容器「进程守护」（目标应用被杀后拉回），语义独立。以前两者同键且默认值相反，会导致在一边改、另一边跟着变。64 `Guard.on()` 首次读时会用私有 SP 的旧值迁移写回 `keep`。
+2. 64 `Guard.java` 整文件重写：`since`/`running`/`lastErr` 静态可见；`sync()` 返回 boolean，失败写 `lastErr`；`onStartCommand` 处理 `ACT_STOP`（通知上的「暂停守护」）；`tick` 每 60s 刷通知 + 超 `MAX_MS`(5.5h) 自停并置 `lastErr`；`notiOk(Context)` 提为静态；通知 `addAction` 用 `ic_menu_close_clear_cancel` 图标兜底。
+3. 新增 32 `Guard32.java`（结构同 Guard，通知渠道 `tyxy_guard32`、NID 2001、点击回 `K32`）；`K32.onResume` 调 `Guard32.sync(this)` 保证两端开关自动对齐。
+4. `Share.has(String)` 64/32 各新增一个。
+5. 32 `build.py`：权限与 service 声明改为「逐个权限判断」，否则 base 里已有 `POST_NOTIFICATIONS` 时整段跳过、`FOREGROUND_SERVICE_DATA_SYNC` 永远加不上（本轮实际踩到并修掉）。
+6. 32 `Set32` 基本设置「运行」段新增「常驻保活」开关 + 失败原因行；「进程守护」文案改为"和上面的常驻保活是两件事"。
+7. 两端体检各加守护状态 / 通知权限 / 电池白名单（32 还多保活失败原因），64 多「守护上次失败」。
+8. 版本：32 容器 2.23→2.24(77)、主容器 3.39→3.40(103)。
+
+## 0.-8 本轮（v3.39 / 2.23 / 12.56）
+模块未改，补的是 32 容器被 64 代管的那段能力：
+1. 32 `K32.menu()` 的「清空数据」升级为「数据管理」→ `dataMenu()`：查看大小 / 现在备份 / 恢复备份 / 清空数据。新增 `dataDir(pkg)`（`getFilesDir().getParentFile()/blackbox/data/user/0/<pkg>`）、`du()`、`sz()`、`bkDir()`（`LizardBox/backup32`）、`backups(pkg)`、`bkTxt()`、`doBackup()`（后台线程 + `zp()` 打包）、`restoreMenu()`/`doRestore()`（ZIP 解压覆盖，恢复前 `Bb.stop`）、`shareFile()`（StrictMode 反射 + ACTION_SEND）。
+2. 32「更多」新增「一键体检」`selfCheck()`：实调 `Bb.installedApps(0)` 验核心、三模块 `Bb.moduleVC` vs `assetVC`、`Vfs.write` 试写数据目录、日志/备份/配置状态，主按钮跳 `reinMods()`。
+3. 32「更多」新增「备份管理」`bkManage()`：列 `backup32` 全部 zip，逐份删 / 全部删。
+4. 32「更多」新增「一键诊断包」`diag()`：`诊断-32-<ts>.zip` 含 `diag.txt`（版本/机型/架构/模块/每应用数据与备份数）、`set.txt`、`xp_scope.txt`、`backup-list.txt`，弹窗「发给作者」。
+5. 64 `ContainerDataPage`（数据与备份）新增「32 位备份」`bk32Sum()`/`bk32Manage()`；64 管 32 应用的「恢复数据」改为 `bk32List(pkg)` + `pickSheet` 多份选择（原只认 `bk32_` 单条），两端共用 `LizardBox/backup32` 同一批文件。
+6. 版本：32 容器 2.22→2.23(76)、主容器 3.38→3.39(102)。
+
+## 0.-7 本轮（v3.38 / 2.22 / 12.56）
+模块未改，只补两端缺口：
+1. 主容器设置页顶部新增「模块没刷到位」行：`modLagText()` 对比 `Bb.moduleVC(pkg)` 与 `apkVC(filesDir/{fz,fx,tr}.apk)`，落后或没装即列出，点「立即刷新」走 `refreshAll()`；三者齐则整行不出现。
+2. 模块日志页新增「清空模块日志」：`clearModLogs()` 删各 `ga*` 目录下 `boot.txt`/`ui.txt`（保留 config 与 `inj_ball.ts`），清完重绘并报数量；`modLogDirs()` 加 10 秒缓存，原同步遍历改名 `modLogDirs0()`，清空后缓存置空。
+3. 体检 `selfCheck()` 弹窗由只读 AlertDialog 改为 `dlg("体检", txt, "立即刷新", "知道了", → refreshAll())`。
+4. 32 容器 `K32` 新增 `int sortMode`（0 名称升 / 1 名称降 / 2 默认），`render()` 里对 `vis` 按 label 不区分大小写排序，标题行右侧加三态循环按钮；图标仍走 `apps.indexOf`，不受排序影响。
+5. 版本：32 容器 2.21→2.22(75)、主容器 3.37→3.38(101)；md5 见「签名与校验.txt」v12.59 段。
+
+## 0.-6 本轮（v3.37 / 2.21 / 12.56）
+
+1. **探活只认前台**：`Ball.topResumed()` 新增（遍历 `ActivityThread.mActivities`，跳过 `paused`），`probe()` 改用它，避免撤球后守护线程又把球建回后台页面。
+2. **宿主离开关面板**：`Ball` 的 `onStop/onDestroy` 回调里，若 `Panel.isOpen() && Panel.act()==宿主` 则 `Panel.close()`。
+3. **诊断包补全注入进程日志**：`exportSupport()` 原只读 `Download/TYXY/ga`，改为遍历所有 `ga*` 目录（`modLogDirs()`），每目录收 boot/ui/config/inj_ball.ts，单文件截尾 12000 字、总量 600KB、最多 12 目录，条目名 `<目录>-<文件>`。
+4. **新功能「模块日志」页**：`modLogPage()` / `showModLog()` / `copyLogText()` / `ballBeat()`，诊断页加入口；每行显示球心跳状态，点开看尾部日志，底部打包分享。
+5. **体检增强**：`selfCheck()` 加容器内模块 vs 包内模块版本、32 容器三态、注入日志目录数与前三个应用球心跳。
+6. **32 新功能「重装内置模块」**：`K32.reinMods()` / `doRein()`，更多菜单第 4 项，强制三模块重装并逐条回报，失败写 `instErr`。
+7. 版本：模块 12.55→12.56(146)、32 容器 2.20→2.21(74)、主容器 3.36→3.37(100)。
 
 ## 0.-5 本轮（v3.36 / 2.20 / 12.55）
 
@@ -212,3 +490,100 @@ aapt dump badging 32容器.apk | head -1
 apksigner verify 主应用.apk && apksigner verify 32容器.apk
 unzip -t 交付.zip
 ```
+
+### 0.-20 v12.72 的结论（套用模板三段式 / 对齐 / 大清单）
+
+1. 套用模板现在是 `tplApply`（算差异）→ `tplPreview`（勾选清单）→ `applyTplResult`（写）。要改交互只动 `tplPreview`，要改写入语义只动 `applyTplResult`，不要再把三者合成一个方法。
+2. 差异清单上限 `CAP=120`，超出的进 `restAdd/restRem` 默认执行。若要改成"全列"，必须同时换成 RecyclerView 或分页，否则几百个 CheckBox 会卡。
+3. 三模块对齐只在 64 位有（32 位只有一个模块，不对齐）。`syncApply` 的 mode：0 并集、1 交集、2 以 base 为准；对齐前对三个模块各 `snapScope`，撤销可整份退回。
+4. `tokensStr` 是集合转 token 串的唯一实现，新代码不要再自己拼 StringBuilder。
+5. 32 位模板页统计放在对话框标题里，因为 `K32` 没有页面框架，只有 `body`+`render()`。
+6. 本轮模块与特效源码未改，版本号不动（12.64 / 1.8），容器内嵌的仍是原文件。
+
+### 0.-21 v12.73 的结论（反查 / 三层撤销）
+
+1. 应用详情底部「归属与反查」只在 `detail()` 里拼视图，数据来自 `Trail` 与 `hasPkg(scopePkgs(mp), pkg)`；不要在这里再写一套作用域读写。
+2. 三层撤销的唯一入口是 `snapScope(mp)`（内部 `Undo.push`）。32 位是 `snap32()`（内部 `push32`）。新增任何"批量改作用域"的功能，动手前必须调它们。
+3. 旧单层撤销键 `undo_<mp>` / `undo32` 只在 `migrate/migrate32` 里读一次，读完清空。不要往旧键写，否则迁移逻辑会被重新触发。
+4. `Undo.DEPTH` 与 32 的 `UNDO_N` 必须保持一致（现在都是 3）。
+5. `Trail` 放 64 位包内（`com.tyxy.box`），32 位不复用它，因为 32 只有一份作用域；32 用 `tplText32` 就地算。
+6. 详情页循环里的监听器要先把循环变量拷成 final 局部变量，否则全部指向最后一个模块（v12.73 踩过）。
+
+### 0.-22 v12.74 的结论（作用域变更历史）
+
+1. 作用域写入已收敛到 `scopeWriteAct(mp, val, act)`：先取 `sp` 旧值当 before，commit，`writeScope()`，再 `Hist.rec`。`scopeWrite` 只是它的转发。**任何新功能直接用它，不要自己 commit**。
+2. `Hist`（64）与 `Hist32`（32）文件格式一致，共用 `LizardBox/hist/index.txt`；`mp` 字段在 32 侧写死 `kernel32`，`modName` 显示不出名字时按这个判。
+3. `Hist.MAX = 40`，`prune()` 删老记录时连文件一起删；`list()` 只读 index，`body()` 才读文件，所以列表页不会因为记录多而卡。
+4. 回滚 = `snapScope` + `scopeWriteAct(..., "回滚到 时间")`，所以回滚本身也会产生一条新历史，这是预期行为。
+5. 备份多了 `config-hist.zip`；`importCfg` 里靠 `unzipScopes`（只认扁平的、名字长度≥5 的文件），新加文件命名要遵守。
+6. 32 侧历史页在 `Set32` 的 p==7 诊断页，没有页面栈，用 AlertDialog 列表 + 二级菜单。
+
+### 0.-23 v12.75 的结论（一致性巡检）
+
+1. `patrolScan()` 返回 `TreeMap<Integer, ArrayList<String>>`：key 是类别号，value 存"主键"（模板名/分组名/包名/模块包名），**不要存已经拼好的展示字符串**，否则修复时还要反解析。
+2. 展示一律走 `patrolLine(k, key)`，修复合一的走 `patrolFix(k, list)`；修复只调 `Tpl.save` / `Grp.prune` / `setTplRule` / `pruneScope` 这些已有入口。
+3. 类别 5（空模板）与 8（三模块不一致）故意不自动修：前者要人决定删不删，后者一键修可能把某个模块清空。
+4. 扫描要枚举所有空间的应用，必须放 `Perf.bg`，结果 `h.post` 回主线程渲染；`pInst` 存字段供渲染/修复复用。
+5. 分组幽灵那条的 key 里带计数（`组名 → N 个`），修复时忽略 key 直接 `Grp.prune` 全量清；要改的话记得同步 `patrolLine`。
+6. 新增类别：往后加号、补 `patrolName/patrolLine/patrolFixHint` 三处、必要时补 `patrolFix` 分支。
+
+### 0.-24 v12.76 的结论（作用域生效验证）
+
+1. `Verify` 只解析与判定，不写配置；页面 `verifyPage()` 在 `Perf.bg` 里读盘（最多 20 个 `ga*` 目录、单文件 200KB 上限），`h.post` 回主线程渲染。
+2. 四类判据写在《架构与分类》第 19 节表里，改判定先改那张表再改代码。专属文件（`LizardBox/scope/<pkg>.txt`）优先级最高，前两类都跳过它。
+3. `Verify.pkgOf` 是启发式提取包名（第一个含 `.` 且只含字母数字点下划线 `@` 的 token）。如果模块日后改了 `boot.txt` 行格式，只改这一个函数。
+4. 不做的事：不自动改/删专属文件（只提供"看内容 + 删文件"确认流）、不自动踢"勾了但没记录"的包、不做跨 32/64 汇总（两端名单不同源）。
+5. 32 位是 `K32.verifyPage32()` 内联精简版（`tail(f, 400)` 读最近 400 行），判据与 64 一致，不要试图让 32 依赖 `Verify`（不同包）。
+6. 应用详情的「这个应用的启动日志」= `openAppLog(pkg)`，按目录内 `boot.txt` 是否含该包名定位，找不到就提示。
+
+### 0.-25 v12.77 的结论（诊断单、批量诊断、专属文件读写层）
+
+1. **日志解析只有一个入口**：`Dx.scan/all`。`Verify.parse()` 已改成消费 `Dx.all()`，`K32` 用自己那套 `all32`。以后加"看日志"的页面，直接调 `Dx`，别再写第三份正则。
+2. **专属文件读写只有一个入口**：`Own`（64）。`Verify.ownFiles/ownBody` 只是转发；`scopeToggle` 遇到有专属文件的包直接 `Own.set`，不写总表。
+3. **判定优先级固定**：专属文件 > 总表 > 默认全放行。模块 `Scope.allowed()`、`Box.inScope()`、`K32.injGa()` 三处必须一致，改一处要同步另外两处。
+4. **`Dx.Row` 是纯数据**：取证与判定分开，`Dx` 不改任何配置；要改走 `Box` 的既有入口。`Row` 里 `want[]/raw/mirror/hasOwn/ownBody/hit.{found,dir,lines,ts,why,bad}` 都是给渲染用的，别在渲染里再读盘。
+5. **行内包名解析是个坑**：`MM-dd HH:mm:ss 包名 步骤…`，时间戳带空格，取 `token[1]` 会拿到时间。`pkgOfToken` 在前 5 个 token 里挑带 `.` 的，`Dx.hasPkg` 负责 `pkg@uid` 匹配。
+6. **批量必须一次解析**：`Dx.all()` 把目录建索引后逐包判定；循环里调 `scan(pkg)` 会把读盘放大到 N×目录数。
+7. **多空间**：`rowOf` 若传入 user 没装，会退到第一个装了它的空间再算 `want`（否则空间 2 的应用被误判 NOT_INST）；单应用诊断单仍显示传入空间。
+8. **`batchDiag` 的截断**：超过 60 条只列前面这些，顶部写清总数，别默默截断。
+9. **巡检第 9 类（专属文件指向已卸载的包）故意不进 `ks = {1,2,3,4,6,7}`**：删用户文件必须人点。加第 10 类时记得同步 `patrolName/patrolLine/patrolFixHint`。
+10. **32 侧不依赖 64 的类**（包不同），`K32` 里并存一份精简判定；`tot32(pkg)` 负责把"总表怎么说"和 `scOwn` 对齐比较。
+11. **坑**：一次 python 切片替换（`verifyPage32` → `pkgOfLine`）把中间刚插入的 32 诊断块整段删了。改大文件用精确串替换或先备份，切片前确认区间里没有新代码。
+
+### 0.-26 v12.78 的结论（口径收口、写入链路补齐）
+
+1. `Dx.scan()` 与 `Dx.all()` 必须填同一套 `Hit` 字段；这轮补的是 `ui`（ui.txt）。以后加证据字段，两条路径一起加。
+2. `r.raw` 用文件真值（`scopeRaw`），`r.mirror` 用镜像比对；别再把 sp 镜像值塞进 raw。
+3. `Dx.prune()` 按文件名前缀（去掉末尾 `-时间戳`）分组各留 20 份；包名本身不含 `-`，前缀切分安全。
+4. 专属文件改动走 `Hist.rec`：before/after 是 `Own.body` 把换行换成逗号的串；`Hist.rec` 里 added/removed 按 CSV 集合算。
+5. 32 `setGa` 专属分支是 `.tmp`+rename 原子写；rename 失败要删 tmp。旧的直接 `new FileOutputStream(own, false)` 写法不要回退。
+6. `Verify.pkgOf` 已删，包名提取只认 `Dx.pkgOfToken`；32 侧是自己的 `pkgOfLine`。
+7. 裸线程本轮没动（历史遗留）；新后台任务一律 `Perf.bg` / `Perf.io`，别再加 `new Thread`。
+
+### 0.-27 v12.79 的结论（落盘原子化、线程收口）
+
+1. 写配置文件统一走 `Io.writeAtomic(file, bytes)`；文本用 `Io.u8(str)` 取字节。不要再写裸 `FileOutputStream` 覆盖配置。流式归档（zip/清单导出/解压拷贝）除外。
+2. `Io.readTail(file, max)` 读尾部；`Io.append(file, bytes)` 追加。64/32 各一份，别跨包引用。
+3. 历史记录顺序：先 `writeAtomic` 正文，再 `append` 索引；索引失败要回删正文。`prune()` 里带孤儿清理（索引没引用的正文删掉）。
+4. 后台任务默认 `Perf.bg`；要线程名用 `Perf.bg(r, "name")`。定位路线那种 `while` 常驻循环才允许裸线程。
+5. 这轮发现并修了 `allStop()` 回收线程只建没 `start` 的休眠 bug；以后迁线程先确认原线程确实被启动过，别把漏启动当成正常流程。
+6. `Logs.read` 改尾部优先；如果某份日志必须看头部，别直接改回满读，加参数区分。
+7. 64/32 配置类是成对副本（Share/Grp/Tpl/Scope/Own↔Scope/Set32），改写入方式两端同步。
+
+### 0.-28 v12.80 的结论（IO 流收口、并发加固）
+
+1. 读配置文本统一 `Io.readTextAll(f, 上限)`；不要在业务类里手写 `FileInputStream` 满读循环，异常路径靠 Io 关流。`Io.readAll` 给二进制/日志截断用。
+2. `Io.copy / Io.copyFile` 拷贝流 finally 双关流并返回成败；导出/清单/备份的 zip 流同样 try/finally 关，别依赖 JVM 收尾。
+3. 多线程可达的共享集合用并发集合：`Perf.CLEAN` 是 `CopyOnWriteArrayList`、`Share.M` 是 `ConcurrentHashMap`；`Grp` 读遍历与 `load()` 同一把锁。
+4. 配置/快照写走 `Io.writeAtomic` 或 `Io.writeText`；特效 `.pack` 多位置写入也先收进 Io，去掉直接 `FileOutputStream + getFD().sync`。
+5. 本轮模块 `src/`、特效 `fx/` 未动；定位路线常驻 `while` 循环线程仍不进线程池。
+6. 64/32 的 `Io`、并发集合、流加固要两端成对改，别只改一侧。
+
+### 0.-29 v12.81 的结论（并发补漏、读取与编码收口）
+
+1. `Grp.unCount/stat` 也要 `synchronized`；`Own.lines` 缓存读同步。判断一个读方法要不要加锁：它遍历的集合是否被别的线程 clear/reload/put。
+2. `AVC`（内置包版本缓存）是 `ConcurrentHashMap`，且要在 `Perf.trim` 清理器里 `clear()`，别让版本缓存常驻吃内存。
+3. 残留的内联满读循环一律换 `Io.readTextAll/readAll`；安装会话/资产拷贝用 `Io.copy`，不要手写 128KB 缓冲循环。
+4. 配置写编码用 `Io.u8`，追加用 `Io.append`；不要再出现裸 `getBytes("UTF-8")`。
+5. 备份/打包 zip 条目流必须 finally 关闭；32 `copyAsset` 已走 `Io.copy`。
+6. 本轮模块 `src/`、特效 `fx/` 未动；定位常驻线程不进池。

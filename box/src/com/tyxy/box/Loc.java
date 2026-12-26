@@ -160,7 +160,9 @@ public class Loc {
                 public void run() {
                     long t0 = System.currentTimeMillis();
                     boolean back = false;
+                    try {
                     while (routeOn) {
+                        try {
                         long el = System.currentTimeMillis() - t0;
                         double k = dur <= 0 ? 1.0 : Math.min(1.0, (double) el / (double) dur);
                         if (back) {
@@ -187,9 +189,14 @@ public class Loc {
                             t0 = System.currentTimeMillis();
                         }
                         sleep(refreshMs);
+                        } catch (Throwable t) {
+                            sleep(refreshMs);
+                        }
                     }
-                    routeOn = false;
-                    speedMps = 0;
+                    } finally {
+                        routeOn = false;
+                        speedMps = 0;
+                    }
                 }
             }, "tyxy-route");
             rt.setDaemon(true);
