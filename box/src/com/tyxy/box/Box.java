@@ -1285,8 +1285,16 @@ public class Box extends Activity {
                     if (rec == null) {
                         openMap(0, 0, false);
                     } else {
-                        String[] ll = rec.split(", ");
-                        openMap(Double.parseDouble(ll[0]), Double.parseDouble(ll[1]), true);
+                        try {
+                            String[] ll = rec.split(", ");
+                            if (ll.length >= 2) {
+                                openMap(Double.parseDouble(ll[0]), Double.parseDouble(ll[1]), true);
+                            } else {
+                                openMap(0, 0, false);
+                            }
+                        } catch (Throwable t) {
+                            openMap(0, 0, false);
+                        }
                     }
                 } else if (w == 1) {
                     askCoord(pkg, uid);

@@ -171,6 +171,9 @@ public class Flow {
             }
             if (p[0].equals("color") && p.length >= 2) {
                 String[] a = p[1].split(",");
+                if (a.length < 2) {
+                    return false;
+                }
                 int x = Integer.parseInt(a[0].trim());
                 int y = Integer.parseInt(a[1].trim());
                 int got = Cap.color(x, y);
@@ -189,6 +192,9 @@ public class Flow {
             }
             if (p[0].equals("glyph") && p.length >= 4) {
                 String[] a = p[1].split(",");
+                if (a.length < 4) {
+                    return false;
+                }
                 String txt = Glyph.read(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
                 return txt.contains(p[3]);
             }
@@ -222,10 +228,14 @@ public class Flow {
             }
             if (p[0].equals("tap") && p.length >= 2) {
                 String[] a = p[1].split(",");
-                Touch.tap(Integer.parseInt(a[0]), Integer.parseInt(a[1]));
+                if (a.length >= 2) {
+                    Touch.tap(Integer.parseInt(a[0]), Integer.parseInt(a[1]));
+                }
             } else if (p[0].equals("swipe") && p.length >= 2) {
                 String[] a = p[1].split(",");
-                Touch.swipe(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), a.length > 4 ? Integer.parseInt(a[4]) : 300);
+                if (a.length >= 4) {
+                    Touch.swipe(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), a.length > 4 ? Integer.parseInt(a[4]) : 300);
+                }
             } else if (p[0].equals("set") && p.length >= 4) {
                 Mem.write(addrOf(p[1]), typeOf(p[2]), Double.parseDouble(p[3]));
             } else if (p[0].equals("toast")) {
