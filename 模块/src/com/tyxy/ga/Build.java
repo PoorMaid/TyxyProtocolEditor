@@ -1,5 +1,5 @@
 package com.tyxy.ga;
 
 public class Build {
-    public static final String VER = "12.82";
+    public static final String VER = "12.83";
 }

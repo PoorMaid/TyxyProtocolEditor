@@ -62,7 +62,7 @@ public class Perf {
         try {
             BG.execute(wrap(r, "bg"));
         } catch (Throwable t) {
-            Thread t2 = new Thread(wrap(r, "bg"));
+            Thread t2 = new Thread(wrap(r, "bg"), "tyxy-box32-bg-fallback");
             t2.setDaemon(true);
             t2.start();
         }
@@ -94,7 +94,7 @@ public class Perf {
         try {
             IO.execute(wrap(r, "io"));
         } catch (Throwable t) {
-            Thread t2 = new Thread(wrap(r, "io"));
+            Thread t2 = new Thread(wrap(r, "io"), "tyxy-box32-io-fallback");
             t2.setDaemon(true);
             t2.start();
         }

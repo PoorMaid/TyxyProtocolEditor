@@ -13,6 +13,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Random;
 
@@ -28,7 +29,7 @@ public class Bridge {
     static volatile int basePort = 47830;
     static ServerSocket ss;
     static final ArrayList<Socket> LIVE = new ArrayList<Socket>();
-    static final HashMap<String, Long> SESS = new HashMap<String, Long>();
+    static final LinkedHashMap<String, Long> SESS = new LinkedHashMap<String, Long>();
     static int bad;
     static long lockUntil;
     public static volatile int hits;
@@ -942,7 +943,23 @@ public class Bridge {
                 SESS.remove(token);
                 return false;
             }
-            SESS.put(token, Long.valueOf(System.currentTimeMillis() + 43200000L));
+            long now = System.currentTimeMillis();
+            java.util.Iterator<java.util.Map.Entry<String, Long>> it = SESS.entrySet().iterator();
+            while (it.hasNext()) {
+                java.util.Map.Entry<String, Long> e = it.next();
+                if (e.getValue() == null || e.getValue().longValue() < now) {
+                    it.remove();
+                }
+            }
+            SESS.put(token, Long.valueOf(now + 43200000L));
+            while (SESS.size() > 32) {
+                java.util.Iterator<String> old = SESS.keySet().iterator();
+                if (old.hasNext()) {
+                    SESS.remove(old.next());
+                } else {
+                    break;
+                }
+            }
             return true;
         }
     }

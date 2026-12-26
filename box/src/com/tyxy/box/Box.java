@@ -56,9 +56,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -102,7 +100,6 @@ public class Box extends Activity {
     int batchUser = 0;
     HashSet<String> picked = new HashSet<String>();
     HashSet<Integer> expanded = new HashSet<Integer>();
-    ExecutorService iconPool = Executors.newFixedThreadPool(2);
 
     HashMap<Integer, ArrayList<String[]>> appCache = new HashMap<Integer, ArrayList<String[]>>();
     long appStamp = 0;
