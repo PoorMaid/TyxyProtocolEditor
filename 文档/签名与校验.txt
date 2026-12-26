@@ -708,4 +708,11 @@ openModPage / secBody / scrollTop                                      （64，c
 辅助    田园蜥蜴辅助-v12.86.apk        960048 B  md5 7a44a6446a6c526ea63fadb4133f0ea9（内嵌主容器）
 翻译    田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改，内嵌）
 
+[v13.10]（GitHub Actions 云端构建，Release v13.10）
+主容器  蜥蜴免root修改器-v3.89.apk   15076515 B  sha256 e0112b7ff4e0438790b8b7fee39932bf7fa642e64ee59805142dc75c675a66e6  (152/3.89)
+32内核  田园蜥蜴容器32内核-v2.52.apk  7986278 B  sha256 1a9113d2f6707cb77b3199b02a5cdac7d68be84b822714ee216ed0aab6d23b25  (105/2.52)
+特效    田园蜥蜴触控特效-v1.8.apk      213851 B  sha256 e38c10a036fa89bbd347360311afc0e21488b29db55600101f8643237139abed  (9/1.8)
+辅助    田园蜥蜴辅助-v12.87.apk        960048 B  md5 119912b4b5744d4973d766cd2457181b（内嵌主容器）
+翻译    田园蜥蜴翻译模块-v2.4.apk      254811 B  md5 dfa05b372bec61e54eff2c1a18bc8a6a（未改，内嵌）
+
 签名 SHA-256：45:D7:10:94:90:2D:E7:0C:98:6F:F2:76:44:39:14:A8:A2:09:67:42:7A:DB:8D:E2:E1:C5:ED:2F:C8:77:CE:9B
