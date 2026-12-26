@@ -19,8 +19,8 @@ public class Perf {
             return t;
         }
     };
-    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(), FACT);
-    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(), FACT);
+    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(64), FACT);
+    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(16), FACT);
     static final CopyOnWriteArrayList<Runnable> CLEAN = new CopyOnWriteArrayList<Runnable>();
 
     static {

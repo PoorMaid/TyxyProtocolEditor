@@ -17,12 +17,12 @@ public class Work {
     static int lv = 1;
     static final int MAXQ = 96;
     static final AtomicInteger SEQ = new AtomicInteger(1);
-    static ThreadPoolExecutor EX = build(3);
-    static ThreadPoolExecutor IOEX = build(1);
+    static ThreadPoolExecutor EX = build(3, 64);
+    static ThreadPoolExecutor IOEX = build(1, 16);
 
-    static ThreadPoolExecutor build(int core) {
+    static ThreadPoolExecutor build(int core, int cap) {
         ThreadPoolExecutor ex = new ThreadPoolExecutor(core, core, 30L, TimeUnit.SECONDS,
-                new LinkedBlockingQueue<Runnable>(), new ThreadFactory() {
+                new LinkedBlockingQueue<Runnable>(cap), new ThreadFactory() {
                     public Thread newThread(Runnable r) {
                         Thread t = new Thread(r, "tyxy-work-" + SEQ.getAndIncrement());
                         t.setDaemon(true);
@@ -53,7 +53,7 @@ public class Work {
         CORE = LV_CORE[lv];
         try {
             ThreadPoolExecutor old = EX;
-            EX = build(CORE);
+            EX = build(CORE, 64);
             if (old != null) {
                 old.shutdown();
             }
@@ -73,7 +73,7 @@ public class Work {
         }
         try {
             ThreadPoolExecutor old = EX;
-            EX = build(CORE);
+            EX = build(CORE, 64);
             old.shutdown();
         } catch (Throwable t) {
         }
@@ -137,7 +137,28 @@ public class Work {
                 }
             });
         } catch (Throwable t) {
+            fallback(r, tag, "后台");
         }
+    }
+
+    static void fallback(final Runnable r, final String tag, final String who) {
+        if (r == null) {
+            return;
+        }
+        Thread t2 = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    r.run();
+                } catch (Throwable x) {
+                    try {
+                        Panel.log(who + " 兜底出错 " + tag + " " + x);
+                    } catch (Throwable x2) {
+                    }
+                }
+            }
+        }, "tyxy-work-fallback-" + SEQ.getAndIncrement());
+        t2.setDaemon(true);
+        t2.start();
     }
 
     public static void run(final Runnable r) {
@@ -171,6 +192,7 @@ public class Work {
                 }
             });
         } catch (Throwable t) {
+            fallback(r, tag, "IO");
         }
     }
 
