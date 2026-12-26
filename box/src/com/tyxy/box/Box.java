@@ -7933,6 +7933,9 @@ public class Box extends Activity {
         try {
             c = Bb.installedApps(u);
         } catch (Throwable t) {
+            c = null;
+        }
+        if (c == null) {
             c = new ArrayList<String[]>();
         }
         synchronized (appCache) {

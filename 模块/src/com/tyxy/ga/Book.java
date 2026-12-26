@@ -63,18 +63,25 @@ public class Book {
     }
 
     static String readAll(File f) {
+        FileInputStream in = null;
         try {
-            FileInputStream in = new FileInputStream(f);
+            in = new FileInputStream(f);
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
             byte[] b = new byte[4096];
             int r;
             while ((r = in.read(b)) > 0) {
                 bo.write(b, 0, r);
             }
-            in.close();
             return new String(bo.toByteArray(), "UTF-8");
         } catch (Throwable t) {
             return "";
+        } finally {
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (Throwable t) {
+            }
         }
     }
 

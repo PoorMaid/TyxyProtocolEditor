@@ -312,16 +312,22 @@ public class Cfg {
     }
 
     public static String read(File f) {
+        FileInputStream in = null;
         try {
             if (f == null || !f.exists()) {
                 return "";
             }
-            FileInputStream in = new FileInputStream(f);
-            String s = all(in);
-            in.close();
-            return s;
+            in = new FileInputStream(f);
+            return all(in);
         } catch (Throwable t) {
             return "";
+        } finally {
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (Throwable t) {
+            }
         }
     }
 

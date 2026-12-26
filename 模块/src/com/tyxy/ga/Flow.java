@@ -34,12 +34,12 @@ public class Flow {
         }
         loaded = true;
         RULES.clear();
+        FileInputStream in = null;
         try {
             File f = file(a);
             byte[] b = new byte[(int) f.length()];
-            FileInputStream in = new FileInputStream(f);
+            in = new FileInputStream(f);
             int r = in.read(b);
-            in.close();
             if (r <= 0) {
                 return;
             }
@@ -51,6 +51,13 @@ public class Flow {
                 }
             }
         } catch (Throwable t) {
+        } finally {
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (Throwable t) {
+            }
         }
     }
 
