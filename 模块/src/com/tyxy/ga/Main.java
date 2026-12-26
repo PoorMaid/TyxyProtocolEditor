@@ -243,6 +243,7 @@ public class Main implements IXposedHookLoadPackage {
         });
         hookAll(Activity.class, "onResume", new XC_MethodHook() {
             protected void afterHookedMethod(MethodHookParam param) {
+                try {
                 Object o = param.thisObject;
                 if (!(o instanceof Activity)) {
                     return;
@@ -280,6 +281,8 @@ public class Main implements IXposedHookLoadPackage {
                 try {
                     Purify.onShow(a);
                 } catch (Throwable t1) {
+                }
+                } catch (Throwable t) {
                 }
             }
         });

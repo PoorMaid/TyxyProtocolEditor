@@ -11960,7 +11960,7 @@ static EditText trgName;
                 }
             } catch (Throwable tw2) {
             }
-            Cfg.map.clear();
+            Cfg.clear();
             Cfg.enabled = true;
             Cfg.autostart = false;
             Cfg.allow = "*";

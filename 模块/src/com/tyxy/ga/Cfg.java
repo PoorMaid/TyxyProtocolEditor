@@ -14,7 +14,8 @@ import java.util.LinkedHashMap;
 public class Cfg {
 
     public static File DIR;
-    public static final LinkedHashMap<String, String> map = new LinkedHashMap<String, String>();
+    public static final Object LOCK = new Object();
+    private static final LinkedHashMap<String, String> map = new LinkedHashMap<String, String>();
     public static boolean enabled = true;
     public static boolean autostart = false;
     public static String scriptText = "";
@@ -80,14 +81,16 @@ public class Cfg {
         if (d == null) {
             return;
         }
-        map.clear();
-        String cfg = read(new File(d, "config.txt"));
-        String[] ls = cfg.split("\n");
-        for (int i = 0; i < ls.length; i++) {
-            String s = ls[i].trim();
-            int p = s.indexOf('=');
-            if (p > 0) {
-                map.put(s.substring(0, p).trim(), s.substring(p + 1).trim());
+        synchronized (LOCK) {
+            map.clear();
+            String cfg = read(new File(d, "config.txt"));
+            String[] ls = cfg.split("\n");
+            for (int i = 0; i < ls.length; i++) {
+                String s = ls[i].trim();
+                int p = s.indexOf('=');
+                if (p > 0) {
+                    map.put(s.substring(0, p).trim(), s.substring(p + 1).trim());
+                }
             }
         }
         enabled = !"0".equals(get("enabled", "1"));
@@ -170,18 +173,20 @@ public class Cfg {
         if (k == null || v == null) {
             return;
         }
-        map.put(k, v);
-        StringBuilder b = new StringBuilder();
-        java.util.Iterator<String> it = map.keySet().iterator();
-        while (it.hasNext()) {
-            String key = it.next();
-            String val = map.get(key);
-            if (key == null || val == null) {
-                continue;
+        synchronized (LOCK) {
+            map.put(k, v);
+            StringBuilder b = new StringBuilder();
+            java.util.Iterator<String> it = map.keySet().iterator();
+            while (it.hasNext()) {
+                String key = it.next();
+                String val = map.get(key);
+                if (key == null || val == null) {
+                    continue;
+                }
+                b.append(key).append('=').append(val).append('\n');
             }
-            b.append(key).append('=').append(val).append('\n');
+            save("config.txt", b.toString());
         }
-        save("config.txt", b.toString());
         stamp = fileStamp();
         quiet = System.currentTimeMillis();
         enabled = !"0".equals(get("enabled", "1"));
@@ -196,6 +201,18 @@ public class Cfg {
         lean = "1".equals(get("lean", "1"));
     }
 
+    public static boolean isEmpty() {
+        synchronized (LOCK) {
+            return map.isEmpty();
+        }
+    }
+
+    public static void clear() {
+        synchronized (LOCK) {
+            map.clear();
+        }
+    }
+
     public static boolean inj(String k, boolean d) {
         return "1".equals(get("inj_" + k, d ? "1" : "0"));
     }
@@ -205,8 +222,10 @@ public class Cfg {
     }
 
     public static String get(String k, String def) {
-        String v = map.get(k);
-        return v == null ? def : v;
+        synchronized (LOCK) {
+            String v = map.get(k);
+            return v == null ? def : v;
+        }
     }
 
     public static int getInt(String k, int def) {

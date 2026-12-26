@@ -279,7 +279,7 @@ public class Mem {
             return;
         }
         try {
-            if (Cfg.map.isEmpty()) {
+            if (Cfg.isEmpty()) {
                 return;
             }
             scopeRestored = true;
