@@ -78,7 +78,7 @@ public class Api {
                 && !m.startsWith("web.scroll") && !m.startsWith("web.cookie"))) {
             return 0;
         }
-        if (m.startsWith("net.hits") || m.startsWith("net.dns")) {
+        if (m.startsWith("net.hits") || m.startsWith("net.hit") || m.startsWith("net.dns")) {
             return 0;
         }
         if (m.startsWith("ai.")) {
@@ -241,8 +241,10 @@ public class Api {
         add(arr, "hook.matrix", "看所有已挂钩子、成败和改结果型冲突", "{}", 0);
         add(arr, "hook.off", "按矩阵里的 key 关掉一层钩子", "{\"key\":\"Inj.notoast#Toast#show\"}", 2);
         add(arr, "net.hits", "非浏览器抓包记录：最近 N 条请求/回包，可按方向(↑/↓)和关键字筛，看抓到了什么", "{\"limit\":30,\"dir\":\"\",\"q\":\"\"}", 0);
+        add(arr, "net.hit", "按序号看单条抓包完整内容：方向/主机端口/长度/文本/HEX/附加信息/时间", "{\"index\":0}", 0);
         add(arr, "net.dns", "抓到的 DNS 域名解析记录", "{}", 0);
         add(arr, "net.mark", "定位对比：标记关键字当前出现的数值；游戏内变动后再调一次返回上次/当前/差值", "{\"q\":\"金币\"}", 1);
+        add(arr, "net.book.clear", "清空全部已标记的对比书签", "{}", 1);
         add(arr, "net.rule.list", "看当前改包规则、命中次数和写法说明", "{}", 0);
         add(arr, "net.rule.apply", "整表替换规则，一行一条", "{\"text\":\"out text 100=>99999\"}", 2);
         add(arr, "net.rule.add", "追加一条规则，可在末尾 @主机:端口 限定目标", "{\"line\":\"out hex 01=>02 @*:443\"}", 2);
@@ -1995,6 +1997,20 @@ public class Api {
             }
             o.put("result", r);
             o.put("book", Net.bookSnapshot());
+            return o;
+        }
+        if ("net.hit".equals(m)) {
+            int i = p == null ? 0 : Math.max(0, p.optInt("index", 0));
+            JSONObject hit = Net.hitView(i);
+            if (!hit.optBoolean("ok", true)) {
+                throw new RuntimeException(hit.optString("error", "取不到这条包"));
+            }
+            return hit;
+        }
+        if ("net.book.clear".equals(m)) {
+            Net.clearBook();
+            JSONObject o = new JSONObject();
+            o.put("cleared", true);
             return o;
         }
         if ("net.rule.list".equals(m)) {

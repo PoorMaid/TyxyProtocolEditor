@@ -106,7 +106,7 @@ public class Help {
         if (p.equals("tap") || p.equals("able")) {
             return "tap";
         }
-        if (p.equals("net")) {
+        if (p.equals("net") || p.startsWith("net.")) {
             return "net";
         }
         if (p.equals("res") || p.equals("fix")) {
@@ -262,7 +262,7 @@ public class Help {
                 r.put("how", new JSONArray()
                         .put("两种入口：ai.chat 只问答不动手；ai.agent（脚本 aiAgent(prompt)）会自主调工具完成任务")
                         .put("授权边界：AI 能调的工具不超过当前接口级别（0 只读 / 1 常规 / 2 全权），L2 工具在 L0/L1 下直接拒绝")
-                        .put("可用动作覆盖：内存搜索/读写/冻结、网页取值/改值/锁定、抓包看包 net.hits、改包规则 net.rule.*、注入开关 inj.*、点按 tap.*、文件 fs.*、资源 res.*、脚本 pack.* 等")
+                        .put("可用动作覆盖：内存搜索/读写/冻结、网页取值/改值/锁定、抓包看包 net.hits/net.hit、改包规则 net.rule.*、注入开关 inj.*、点按 tap.*、文件 fs.*、资源 res.*、脚本 pack.* 等")
                         .put("结果可见：每步「工具名 参数 → 结果」作为动作气泡列出；工具结果回填给模型后继续下一步，最多 6 轮")
                         .put("提示：让 AI 动手前先把授权级别开到对应档位；只读档下它只能看不能改，失败会如实说明"));
             }

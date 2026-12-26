@@ -40,7 +40,8 @@ public class Ai {
     static final int HARD_CAP = 16000;
 
     static String endpoint() {
-        return Cfg.get("aiurl", "https://chagpt.ai");
+        String e = Cfg.get("aiurl", "https://chagpt.ai");
+        return e == null ? "" : e.trim().replaceAll("/+$", "");
     }
 
     static boolean showReasoning() {
@@ -156,8 +157,10 @@ public class Ai {
 
             int code = c.getResponseCode();
             if (code == 429) {
+                drainError(c);
                 err = "请求太频繁被限流，稍后再试";
             } else if (code >= 400) {
+                drainError(c);
                 err = "服务返回 HTTP " + code;
             } else {
                 InputStream in = c.getInputStream();
@@ -253,6 +256,19 @@ public class Ai {
         }
     }
 
+    static void drainError(HttpURLConnection c) {
+        try {
+            InputStream es = c == null ? null : c.getErrorStream();
+            if (es != null) {
+                byte[] b = new byte[4096];
+                while (es.read(b) > 0) {
+                }
+                es.close();
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     static String appendCap(String base, String add) {
         if (base == null) {
             base = "";
@@ -309,9 +325,11 @@ public class Ai {
             o.close();
             int code = c.getResponseCode();
             if (code == 429) {
+                drainError(c);
                 throw new RuntimeException("请求太频繁被限流，稍后再试");
             }
             if (code >= 400) {
+                drainError(c);
                 throw new RuntimeException("服务返回 HTTP " + code);
             }
             InputStream in = c.getInputStream();

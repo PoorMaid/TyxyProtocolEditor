@@ -15,6 +15,8 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Random;
 
+import org.json.JSONObject;
+
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
 
@@ -54,6 +56,7 @@ public class Net {
     public static final ArrayList<String> DNS = new ArrayList<String>();
     public static final ArrayList<R> RULE = new ArrayList<R>();
     public static final java.util.LinkedHashMap<String, String> BOOK = new java.util.LinkedHashMap<String, String>();
+    static final int BOOK_MAX = 50;
 
     public static class R {
         public String dir = "out";
@@ -1158,6 +1161,7 @@ public class Net {
         }
         String prev = BOOK.get(ql);
         BOOK.put(ql, val);
+        trimBook();
         if (prev == null) {
             return "已标记「" + ql + "」当前值=" + val + "；游戏内变动后再点一次可对比差值";
         }
@@ -1191,6 +1195,48 @@ public class Net {
             }
         }
         return b.toString();
+    }
+
+    static void trimBook() {
+        synchronized (BOOK) {
+            while (BOOK.size() > BOOK_MAX) {
+                java.util.Iterator<String> it = BOOK.keySet().iterator();
+                if (it.hasNext()) {
+                    it.next();
+                    it.remove();
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+
+    public static void clearBook() {
+        synchronized (BOOK) {
+            BOOK.clear();
+        }
+    }
+
+    public static JSONObject hitView(int i) throws org.json.JSONException {
+        ArrayList<Hit> ls = snapshot();
+        JSONObject o = new JSONObject();
+        if (i < 0 || i >= ls.size()) {
+            o.put("ok", false);
+            o.put("error", "序号 " + i + " 超出范围，共 " + ls.size() + " 条");
+            return o;
+        }
+        Hit h = ls.get(i);
+        o.put("ok", true);
+        o.put("index", i);
+        o.put("dir", h.dir);
+        o.put("host", h.host);
+        o.put("port", h.port);
+        o.put("len", h.len);
+        o.put("text", h.text);
+        o.put("hex", h.hex);
+        o.put("extra", h.extra);
+        o.put("time", h.t);
+        return o;
     }
 
     static File file() {

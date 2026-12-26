@@ -9586,6 +9586,13 @@ static EditText trgName;
                 info(bs.length() == 0 ? "还没标记" : "已标记", bs.length() == 0 ? "先点「标记数值」" : bs);
             }
         }), lp(0, dp(32), 1));
+        bm.addView(btn("清标记", new View.OnClickListener() {
+            public void onClick(View v) {
+                Net.clearBook();
+                toast("已清空标记");
+                render();
+            }
+        }), lp(0, dp(32), 1));
         body.addView(bm);
         LinearLayout c2 = row();
         c2.addView(btn("复制全部", new View.OnClickListener() {

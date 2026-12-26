@@ -75,6 +75,13 @@ public class Agent {
             }
             return;
         }
+        if (busy) {
+            if (cb != null) {
+                cb.onDone(false, "正在执行上一条", "");
+            }
+            return;
+        }
+        busy = true;
         Work.io(new Runnable() {
             public void run() {
                 loop(question.trim(), cb);
@@ -83,7 +90,7 @@ public class Agent {
     }
 
     static void loop(String q, Cb cb) {
-        busy = true;
+        Ai.cancelled = false;
         String answer = "";
         String err = null;
         JSONArray msgs = new JSONArray();
@@ -97,6 +104,8 @@ public class Agent {
             um.put("content", q);
             msgs.put(um);
 
+            String lastFailTool = "";
+            int failStreak = 0;
             for (int round = 0; round < MAX_ROUNDS; round++) {
                 if (Ai.isCancelled()) {
                     err = "已停止";
@@ -127,6 +136,23 @@ public class Agent {
                 toolMsg.put("name", tb.name);
                 toolMsg.put("content", truncate(result));
                 msgs.put(toolMsg);
+
+                boolean hardFail = result.startsWith("拒绝：") || result.startsWith("失败：") || result.startsWith("ERR:");
+                if (hardFail) {
+                    if (tb.name.equals(lastFailTool)) {
+                        failStreak++;
+                    } else {
+                        lastFailTool = tb.name;
+                        failStreak = 1;
+                    }
+                    if (failStreak >= 2) {
+                        err = "工具「" + tb.name + "」连续失败，已停止重试：" + truncate(result);
+                        break;
+                    }
+                } else {
+                    lastFailTool = "";
+                    failStreak = 0;
+                }
             }
             if (answer.length() == 0 && err == null) {
                 err = "达到最大轮次还没给出结论";
@@ -236,13 +262,29 @@ public class Agent {
         try {
             JSONObject o = new JSONObject(json);
             String name = o.optString("name", o.optString("tool", ""));
+            name = name == null ? "" : name.trim();
             if (name.length() == 0) {
                 return null;
             }
             ToolBlock tb = new ToolBlock();
             tb.name = name;
-            JSONObject args = o.optJSONObject("args");
-            tb.args = args == null ? new JSONObject() : args;
+            Object args = o.opt("args");
+            if (args instanceof JSONObject) {
+                tb.args = (JSONObject) args;
+            } else if (args instanceof String) {
+                String as = ((String) args).trim();
+                if (as.length() > 0) {
+                    try {
+                        tb.args = new JSONObject(as);
+                    } catch (Throwable x2) {
+                        tb.args = new JSONObject();
+                    }
+                } else {
+                    tb.args = new JSONObject();
+                }
+            } else {
+                tb.args = new JSONObject();
+            }
             return tb;
         } catch (Throwable x) {
             return null;
