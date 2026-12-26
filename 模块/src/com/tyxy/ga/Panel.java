@@ -73,7 +73,7 @@ public class Panel {
     static EditText rp;
     static EditText spd;
 
-    static final String[] TN = {"首页", "内存", "数据", "文本", "状态", "脚本", "动作", "进程", "编辑", "资源", "钩子", "预设", "工具", "网络", "浏览", "触发", "总览", "净化", "文件", "脚本集", "MCP", "注入"};
+    static final String[] TN = {"首页", "内存", "数据", "文本", "状态", "脚本", "动作", "进程", "编辑", "资源", "钩子", "预设", "工具", "网络", "浏览", "触发", "总览", "净化", "文件", "脚本集", "MCP", "注入", "AI"};
     static final int T_HOME = 0;
     static final int T_MEM = 1;
     static final int T_BROWSE = 2;
@@ -96,6 +96,7 @@ public class Panel {
     static final int T_PACK = 19;
     static final int T_MCP = 20;
     static final int T_DIAG = 21;
+    static final int T_AI = 22;
     static boolean loopOn;
     static int loopMs = 1500;
     static EditText colorIn;
@@ -103,6 +104,9 @@ public class Panel {
     static EditText stepIn;
     static TextView hkLog;
     static EditText hkText;
+    static String aiDraft = "";
+    static EditText aiInput;
+    static LinearLayout aiMsgBox;
     static String hookDraft;
     static int mode;
     static EditText memP;
@@ -2061,7 +2065,7 @@ public class Panel {
         tabBar.removeAllViews();
         tabBar2.removeAllViews();
         int[] main = {T_DESK, T_HOME, T_MCP, T_PUR, T_FS, T_MEM, T_BROWSE, T_TREE, T_TXT, T_STATUS, T_DIAG};
-        int[] more = {T_SCRIPT, T_PACK, T_AUTO, T_PROC, T_EDIT, T_RES, T_HOOK, T_PRE, T_TOOL, T_NET, T_TRIG};
+        int[] more = {T_SCRIPT, T_PACK, T_AUTO, T_PROC, T_EDIT, T_RES, T_HOOK, T_PRE, T_TOOL, T_NET, T_TRIG, T_AI};
         LinearLayout first = tabBar;
         TextView find = btn("找功能", new View.OnClickListener() {
             public void onClick(View v) {
@@ -2154,6 +2158,8 @@ public class Panel {
             packPage();
         } else if (tab == T_MCP) {
             mcp();
+        } else if (tab == T_AI) {
+            aiPage();
         } else {
             net();
         }
@@ -2447,6 +2453,169 @@ public class Panel {
         } catch (Throwable t) {
             toast("复制失败 " + t);
         }
+    }
+
+    static void aiPage() {
+        sec("AI 助手 · 免登录直连");
+        body.addView(tv((Ai.busy() ? "回答中…" : "就绪") + modelHint(), 11, Ai.busy() ? WARN : ACC));
+        body.addView(tv("直连公开接口，无需账号；回答流式返回，超长内容自动截断。返回 429 表示触发限流，稍后再试。", 10, SUB));
+
+        aiMsgBox = col();
+        body.addView(aiMsgBox);
+        renderAiMsgs();
+
+        LinearLayout inRow = row();
+        aiInput = new EditText(act);
+        aiInput.setTextSize(13);
+        aiInput.setHint("问点什么，比如：这段数值该怎么找");
+        aiInput.setTextColor(TXT);
+        aiInput.setHintTextColor(SUB);
+        aiInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        aiInput.setMaxLines(4);
+        aiInput.setBackground(box(0xFF0A1218, 8, LINE));
+        aiInput.setPadding(dp(8), dp(6), dp(8), dp(6));
+        inRow.addView(aiInput, lp(1, dp(72), 1));
+        body.addView(inRow);
+
+        LinearLayout r1 = row();
+        r1.addView(acc(Ai.busy() ? "停止" : "发送", new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Ai.busy()) {
+                    Ai.stop();
+                    return;
+                }
+                sendAi();
+            }
+        }), lp(0, dp(32), 1));
+        r1.addView(btn("清空对话", new View.OnClickListener() {
+            public void onClick(View v) {
+                Ai.reset();
+                aiDraft = "";
+                render();
+            }
+        }), lp(0, dp(32), 1));
+        body.addView(r1);
+
+        LinearLayout r2 = row();
+        r2.addView(btn(aiReasonLabel(), new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = "1".equals(Cfg.get("aireason", "0"));
+                Cfg.put("aireason", now ? "0" : "1");
+                render();
+            }
+        }), lp(0, dp(30), 1));
+        r2.addView(btn("历史条数", new View.OnClickListener() {
+            public void onClick(View v) {
+                ask("保留历史条数", "上下文里带最近多少条对话（2~60）", String.valueOf(Cfg.getInt("aihist", 12)), new Done() {
+                    public void ok(String s) {
+                        try {
+                            int n = Integer.parseInt(s.trim());
+                            if (n < 2) {
+                                n = 2;
+                            }
+                            if (n > 60) {
+                                n = 60;
+                            }
+                            Cfg.put("aihist", String.valueOf(n));
+                            toast("历史条数 " + n);
+                            render();
+                        } catch (Throwable t) {
+                            toast("不是数字");
+                        }
+                    }
+                });
+            }
+        }), lp(0, dp(30), 1));
+        r2.addView(btn("接口地址", new View.OnClickListener() {
+            public void onClick(View v) {
+                ask("接口地址", "默认 https://chagpt.ai，留空恢复默认", Ai.endpoint(), new Done() {
+                    public void ok(String s) {
+                        String t = s == null ? "" : s.trim();
+                        if (t.length() == 0) {
+                            t = "https://chagpt.ai";
+                        }
+                        Cfg.put("aiurl", t);
+                        toast("接口已改");
+                        render();
+                    }
+                });
+            }
+        }), lp(0, dp(30), 1));
+        body.addView(r2);
+    }
+
+    static void renderAiMsgs() {
+        if (aiMsgBox == null) {
+            return;
+        }
+        aiMsgBox.removeAllViews();
+        java.util.ArrayList<Ai.Msg> ls = Ai.snapshot();
+        for (int i = 0; i < ls.size(); i++) {
+            Ai.Msg m = ls.get(i);
+            bubble(aiMsgBox, m.role, m.content, m.reasoning);
+        }
+        if (Ai.busy()) {
+            bubble(aiMsgBox, "assistant", aiDraft.length() > 0 ? aiDraft : "（正在生成…）", "");
+        }
+    }
+
+    static void bubble(LinearLayout parent, String role, String text, String reasoning) {
+        boolean me = "user".equals(role);
+        LinearLayout wrap = new Box(act);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setGravity(me ? Gravity.RIGHT : Gravity.LEFT);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-2, -2);
+        rp.topMargin = dp(6);
+        LinearLayout b = col();
+        b.setBackground(box(me ? 0x334CE0B3 : DIM, 10, me ? ACC : LINE));
+        b.setPadding(dp(10), dp(7), dp(10), dp(7));
+        b.addView(tv(me ? "我" : "AI", 9, me ? ACC : SUB));
+        TextView ct = tv(text == null || text.length() == 0 ? "（空）" : text, 11, TXT);
+        ct.setTextIsSelectable(true);
+        b.addView(ct);
+        if (reasoning != null && reasoning.length() > 0) {
+            TextView rt = tv("思考：" + reasoning, 9, SUB);
+            rt.setTextIsSelectable(true);
+            b.addView(rt);
+        }
+        wrap.addView(b, rp);
+        parent.addView(wrap);
+    }
+
+    static void sendAi() {
+        String q = aiInput == null ? "" : aiInput.getText().toString().trim();
+        if (q.length() == 0) {
+            toast("先写内容");
+            return;
+        }
+        aiDraft = "";
+        Ai.ask(q, new Ai.Cb() {
+            public void onDelta(String content, String reasoning) {
+                aiDraft = content == null ? "" : content;
+                Work.ui(new Runnable() {
+                    public void run() {
+                        renderAiMsgs();
+                    }
+                });
+            }
+
+            public void onDone(boolean ok, String err, String model) {
+                aiDraft = ok ? Ai.lastContent : "";
+                if (!ok) {
+                    toast("AI：" + err);
+                }
+                render();
+            }
+        });
+        render();
+    }
+
+    static String aiReasonLabel() {
+        return "思考过程：" + ("1".equals(Cfg.get("aireason", "0")) ? "显示" : "隐藏");
+    }
+
+    static String modelHint() {
+        return Ai.model == null || Ai.model.length() == 0 ? "" : " · " + Ai.model;
     }
 
     static void mcp() {

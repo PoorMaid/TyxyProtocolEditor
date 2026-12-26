@@ -460,6 +460,7 @@ public class Vm {
                 + "rule(text) 整表设规则  ruleAdd(line) 追加  ruleList() 看清单\n"
                 + "ruleText(i) 看某条  ruleDel(i) 删  ruleToggle(i) 开关  ruleTest(hex, out) 试跑\n"
                 + "http(url, body, headers) 发请求，body 为空就是 GET，返回响应文本\n"
+                + "ai(prompt) 问内置 AI，返回回答文本，免登录直连\n"
                 + "jsonGet(text, path) 从 JSON 取字段，path 写 a.b[0].c\n"
                 + "【画面与识别】\n"
                 + "ocr(x, y, w, h) 识别文字  ocrRaw() 原始结果  ocrOff() 关掉\n"
@@ -1029,6 +1030,9 @@ public class Vm {
             } catch (Throwable tt) { return ""; }
         }
         if ("http".equals(n)) { return httpReq(a); }
+        if ("ai".equals(n)) {
+            return Ai.chat(a.length > 0 ? str(a[0]) : "");
+        }
         if ("jsonGet".equals(n)) {
             return jsonGet(a.length > 0 ? str(a[0]) : "", a.length > 1 ? str(a[1]) : "");
         }

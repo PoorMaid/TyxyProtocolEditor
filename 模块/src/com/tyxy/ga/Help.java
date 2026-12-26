@@ -23,7 +23,8 @@ public class Help {
         {"stealth", "隐藏与反检测", "痕迹、伪装、降频"},
         {"tr", "翻译", "应用内翻译开关、目标语言、翻一段文字、OCR 认字再翻；外服界面和英文网页看不懂时用"},
         {"box", "容器联动", "换主题、改作用域、设密码、看模块、把容器拉到前台；全都落在两份容器共用的 LizardBox 配置上，改完两边实时同步"},
-        {"mcp", "接口自身", "认证、级别、传输、错误码、怎么接"}
+        {"mcp", "接口自身", "认证、级别、传输、错误码、怎么接"},
+        {"ai", "内置 AI", "直连免登录接口对话；脚本 ai(prompt) 或 ai.chat 返回回答文本，不写本机数据"}
     };
 
     static final String[][] ARG = {
@@ -40,6 +41,7 @@ public class Help {
         {"path", "文件路径，或点路径"},
         {"code", "脚本源码"},
         {"msg", "要显示的文本"},
+        {"prompt", "问内置 AI 的问题文本"},
         {"on", "开关，true 或 false"},
         {"id", "脚本集 id"},
         {"url", "网址"},
@@ -80,6 +82,9 @@ public class Help {
         }
         int d = m.indexOf('.');
         String p = d > 0 ? m.substring(0, d) : m;
+        if (p.equals("ai")) {
+            return "ai";
+        }
         if (p.equals("sys") || p.equals("mode") || p.equals("task") || p.equals("help")) {
             return "start";
         }

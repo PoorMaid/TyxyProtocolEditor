@@ -78,6 +78,9 @@ public class Api {
                 && !m.startsWith("web.scroll") && !m.startsWith("web.cookie"))) {
             return 0;
         }
+        if (m.startsWith("ai.")) {
+            return 0;
+        }
         if (m.startsWith("sys.") || m.startsWith("mem.read") || m.startsWith("mem.list")
                 || m.startsWith("mem.count") || m.startsWith("mem.hex") || m.startsWith("file.ls")
                 || m.startsWith("file.read") || m.startsWith("file.stat") || m.startsWith("cfg.get")
@@ -112,6 +115,7 @@ public class Api {
         add(arr, "mem.hex", "看一段内存的十六进制", "{\"addr\":\"7f1234000\",\"rows\":8}", 0);
         add(arr, "mem.engine", "识别当前应用引擎并给建议", "{}", 0);
         add(arr, "script.fn", "脚本能用的全部内置函数清单（名字 + 参数 + 一句说明），写脚本前先查这个", "{\"q\":\"http\"}", 0);
+        add(arr, "ai.chat", "向内建 AI 提问并返回回答文本，免登录直连；不写本机数据", "{\"prompt\":\"这个数值一般该怎么找\"}", 0);
         add(arr, "script.run", "运行一段脚本（脚本可用模块全部函数）", "{\"code\":\"toast(1)\"}", 1);
         add(arr, "script.stop", "停止正在跑的脚本", "{}", 1);
         add(arr, "script.log", "脚本运行日志", "{}", 0);
@@ -708,6 +712,14 @@ public class Api {
                 }
                 return oj;
             }
+        }
+        if ("ai.chat".equals(m)) {
+            String q = p == null ? "" : p.optString("prompt", "");
+            String r = Ai.chat(q);
+            if (r.startsWith("ERR:")) {
+                throw new RuntimeException(r.substring(4));
+            }
+            return r;
         }
         if ("sys.ping".equals(m)) {
             return "pong";
