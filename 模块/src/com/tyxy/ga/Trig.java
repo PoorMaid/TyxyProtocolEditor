@@ -252,6 +252,7 @@ public class Trig {
             return;
         }
         running = false;
+        act = null;
         logln("侦听停止");
     }
 

@@ -108,7 +108,11 @@ public class BallSvc extends Service {
         }
         Intent i = new Intent(this, Home.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        int piFlag = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 31) {
+            piFlag |= 67108864;
+        }
+        PendingIntent pi = PendingIntent.getActivity(this, 0, i, piFlag);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.ic_menu_compass);
         b.setContentTitle("蜥蜴常驻球在跑");

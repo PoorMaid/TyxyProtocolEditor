@@ -74,6 +74,10 @@ public class Touch {
         return root != null;
     }
 
+    public static void release() {
+        root = null;
+    }
+
     public static int sw() {
         try {
             return root.getWidth();

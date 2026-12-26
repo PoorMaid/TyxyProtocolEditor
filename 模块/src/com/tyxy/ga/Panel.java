@@ -9966,6 +9966,27 @@ static EditText trgName;
         } catch (Throwable t) {
         }
         try {
+            if (TRGDLG != null && TRGDLG.isShowing()) {
+                TRGDLG.dismiss();
+            }
+            TRGDLG = null;
+        } catch (Throwable t) {
+        }
+        try {
+            if (PACKDLG != null && PACKDLG.isShowing()) {
+                PACKDLG.dismiss();
+            }
+            PACKDLG = null;
+        } catch (Throwable t) {
+        }
+        try {
+            if (PACKBLD != null && PACKBLD.isShowing()) {
+                PACKBLD.dismiss();
+            }
+            PACKBLD = null;
+        } catch (Throwable t) {
+        }
+        try {
             if (Guide.CUR != null && Guide.CUR.isShowing()) {
                 Guide.CUR.dismiss();
             }
@@ -10006,6 +10027,14 @@ static EditText trgName;
         } catch (Throwable t) {
         }
         try {
+            Touch.release();
+        } catch (Throwable t) {
+        }
+        try {
+            Trig.stop();
+        } catch (Throwable t) {
+        }
+        try {
             Txt.clean();
         } catch (Throwable t) {
         }
@@ -10017,6 +10046,15 @@ static EditText trgName;
                     Cfg.save("main.txt", src);
                 }
             }
+        } catch (Throwable t) {
+        }
+        try {
+            scroll = null; recView = null; homeLog = null; scriptLog = null; termLog = null; termIn = null; termSv = null;
+            memV = null; memB = null; code = null; offX = null; offY = null; jit = null; rp = null; spd = null;
+            colorIn = null; tolIn = null; stepIn = null; hkLog = null; hkText = null; memP = null; memC = null; brAddr = null;
+            hexView = null; sball = null; findIn = null; bookQIn = null; clsIn = null; webIn = null; instIn = null; ocrIn = null;
+            glName = null; glX = null; glY = null; glW = null; glH = null; flowIn = null; netRuleIn = null; syncIn = null;
+            trgName = null; trgCond = null; trgCode = null; netD = null; netJ = null; ovHost = null;
         } catch (Throwable t) {
         }
 

@@ -104,6 +104,7 @@ public class Edit {
         nodes.clear();
         rects.clear();
         orig.clear();
+        act = null;
     }
 
     static void walk(View v, int d, int[] lo) {
