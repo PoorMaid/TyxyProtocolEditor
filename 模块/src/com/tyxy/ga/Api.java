@@ -35,30 +35,32 @@ public class Api {
         if (m.equals("help")) {
             return 0;
         }
-        if (m.startsWith("win.") || m.startsWith("pack.read") || m.startsWith("pack.files")
-                || m.startsWith("pack.list") || m.startsWith("pack.info")) {
+        if (m.startsWith("win.")) {
             return 1;
         }
-        if (m.startsWith("mem.write") || m.startsWith("mem.freeze") || m.startsWith("mem.setType")
+        if (m.startsWith("mem.write") || m.startsWith("mem.freeze") || m.startsWith("mem.unfreeze") || m.startsWith("mem.setType")
                 || m.startsWith("file.write") || m.startsWith("file.rm") || m.startsWith("cfg.set")
                 || m.startsWith("shell.") || m.startsWith("inj.set") || m.startsWith("pack.build")
-                || m.startsWith("log.clear") || m.startsWith("sens.set") || m.startsWith("aim.set")
+                || m.startsWith("log.clear") || m.startsWith("sens.set")
                 || m.startsWith("hook.off") || m.startsWith("net.rule.apply") || m.startsWith("net.rule.add") || m.startsWith("net.rule.del")
+                || m.startsWith("net.rule.toggle") || m.startsWith("net.rule.reset")
                 || m.startsWith("res.applyDir") || m.startsWith("res.restore") || m.startsWith("res.tex.add")
-                || m.startsWith("pack.import") || m.startsWith("pack.export")
+                || m.startsWith("pack.import") || m.startsWith("pack.export") || m.startsWith("pack.enable")
+                || m.startsWith("pack.new") || m.startsWith("pack.write")
                 || m.startsWith("stealth.set") || m.startsWith("tap.at") || m.startsWith("sys.layer")
                 || m.startsWith("sens.aim") || m.startsWith("smi.set") || m.startsWith("able.tap")
                 || m.startsWith("able.swipe") || m.startsWith("able.click") || m.startsWith("able.key")
                 || m.startsWith("able.scroll") || m.startsWith("shizuku.exec")
                 || m.startsWith("dhizuku.exec") || m.startsWith("root.exec")
-                || m.startsWith("dhizuku.setScopes") || m.startsWith("auth.ask")
+                || m.startsWith("dhizuku.setScopes")
                 || m.startsWith("fs.write") || m.startsWith("fs.rm") || m.startsWith("fs.copy")
                 || m.startsWith("doc.write") || m.startsWith("doc.rm") || m.startsWith("fix.")
-                || m.startsWith("log.clear") || m.startsWith("scope.set") || m.startsWith("scope.clear")) {
+                || m.startsWith("scope.set") || m.startsWith("scope.clear")
+                || m.startsWith("scope.xpSet") || m.startsWith("scope.xpAll") || m.startsWith("ball.svc")) {
             return 2;
         }
         if (m.startsWith("ui.tab") || m.startsWith("lock.") || m.startsWith("box.")
-                || m.startsWith("mod.") || m.startsWith("scope.xp") || m.startsWith("diag.")) {
+                || m.startsWith("mod.") || "scope.xp".equals(m) || m.startsWith("diag.")) {
             return 1;
         }
         if (m.startsWith("tap.stat") || m.startsWith("able.status") || m.startsWith("able.text")
@@ -85,9 +87,17 @@ public class Api {
             return 0;
         }
         if (m.startsWith("sys.") || m.startsWith("mem.read") || m.startsWith("mem.list")
-                || m.startsWith("mem.count") || m.startsWith("mem.hex") || m.startsWith("file.ls")
+                || m.startsWith("mem.count") || m.startsWith("mem.hex") || m.startsWith("mem.engine")
+                || m.startsWith("file.ls")
                 || m.startsWith("file.read") || m.startsWith("file.stat") || m.startsWith("cfg.get")
-                || m.startsWith("log.tail") || m.startsWith("task.")) {
+                || m.startsWith("log.tail") || m.startsWith("task.")
+                || m.startsWith("pack.read") || m.startsWith("pack.files")
+                || m.startsWith("pack.list") || m.startsWith("pack.info")
+                || m.equals("script.fn") || m.equals("script.log") || m.equals("mode.info")
+                || m.equals("hook.matrix") || m.equals("res.list") || m.equals("res.tex.list")
+                || m.equals("esp.count") || m.equals("cap.find")
+                || m.equals("tr.status") || m.equals("tr.live")
+                || m.equals("ball.state") || m.equals("ball.why")) {
             return 0;
         }
         return 1;

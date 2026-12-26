@@ -111,6 +111,7 @@ public class Agent {
                     err = "已停止";
                     break;
                 }
+                msgs = Ai.trimMessages(msgs);
                 String ans = Ai.requestOnce(msgs, null);
                 ToolBlock tb = parseTool(ans);
                 if (tb == null) {
@@ -207,8 +208,16 @@ public class Agent {
                         continue;
                     }
                     JSONObject sample = o.optJSONObject("sample");
-                    b.append("- ").append(o.optString("name")).append("：").append(o.optString("desc"))
-                            .append("；示例 ").append(sample == null ? "{}" : sample.toString())
+                    String desc = o.optString("desc", "");
+                    if (desc.length() > 40) {
+                        desc = desc.substring(0, 40);
+                    }
+                    String smp = sample == null ? "{}" : sample.toString();
+                    if (smp.length() > 80) {
+                        smp = smp.substring(0, 80);
+                    }
+                    b.append("- ").append(o.optString("name")).append("：").append(desc)
+                            .append("；示例 ").append(smp)
                             .append("；L").append(o.optInt("level")).append("\n");
                 }
             }
@@ -229,7 +238,7 @@ public class Agent {
         ArrayList<String> hits = Net.hitsView(15, "", "");
         b.append("最近抓包(").append(hits.size()).append("条): ");
         for (String h : hits) {
-            b.append(h).append(" | ");
+            b.append(trunc60(h)).append(" | ");
         }
         b.append("\n");
         b.append("inj.list: ").append(safeCall("inj.list")).append("\n");
@@ -249,6 +258,13 @@ public class Agent {
             return "";
         }
         return s.length() > RESULT_CAP ? s.substring(0, RESULT_CAP) + "…" : s;
+    }
+
+    static String trunc60(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.length() > 60 ? s.substring(0, 60) : s;
     }
 
     static ToolBlock parseTool(String text) {

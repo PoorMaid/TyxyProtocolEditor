@@ -461,6 +461,7 @@ public class Vm {
                 + "ruleText(i) 看某条  ruleDel(i) 删  ruleToggle(i) 开关  ruleTest(hex, out) 试跑\n"
                 + "http(url, body, headers) 发请求，body 为空就是 GET，返回响应文本\n"
                 + "ai(prompt) 问内置 AI，返回回答文本，免登录直连\n"
+                + "aiAgent(prompt) 让 AI 自主调工具完成任务，多轮执行后返回结论，受当前授权级别约束\n"
                 + "jsonGet(text, path) 从 JSON 取字段，path 写 a.b[0].c\n"
                 + "【画面与识别】\n"
                 + "ocr(x, y, w, h) 识别文字  ocrRaw() 原始结果  ocrOff() 关掉\n"

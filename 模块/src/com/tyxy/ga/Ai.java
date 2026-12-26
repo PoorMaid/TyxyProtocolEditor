@@ -38,6 +38,34 @@ public class Ai {
     static volatile String lastContent = "";
 
     static final int HARD_CAP = 16000;
+    static final int MSG_BUDGET = 12000;
+
+    public static JSONArray trimMessages(JSONArray msgs) {
+        if (msgs == null) {
+            return new JSONArray();
+        }
+        if (msgs.length() <= 2) {
+            return msgs;
+        }
+        int total = 0;
+        for (int i = 0; i < msgs.length(); i++) {
+            JSONObject m = msgs.optJSONObject(i);
+            if (m != null) {
+                total += m.optString("content", "").length();
+            }
+        }
+        if (total <= MSG_BUDGET) {
+            return msgs;
+        }
+        JSONArray out = new JSONArray();
+        out.put(msgs.optJSONObject(0));
+        int keepTail = 4;
+        int start = msgs.length() - keepTail;
+        for (int i = start; i < msgs.length(); i++) {
+            out.put(msgs.optJSONObject(i));
+        }
+        return out;
+    }
 
     static String endpoint() {
         String e = Cfg.get("aiurl", "https://chagpt.ai");
@@ -140,6 +168,7 @@ public class Ai {
             um.put("role", "user");
             um.put("content", q);
             msgs.put(um);
+            msgs = trimMessages(msgs);
             JSONObject body = new JSONObject();
             body.put("messages", msgs);
 
@@ -310,6 +339,7 @@ public class Ai {
         StringBuilder content = new StringBuilder();
         StringBuilder reasoning = new StringBuilder();
         try {
+            msgs = trimMessages(msgs);
             JSONObject body = new JSONObject();
             body.put("messages", msgs);
             URL u = new URL(endpoint() + "/api/chat");

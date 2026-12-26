@@ -2649,7 +2649,19 @@ public class Panel {
     }
 
     static String modelHint() {
-        return Ai.model == null || Ai.model.length() == 0 ? "" : " · " + Ai.model;
+        int n = 0;
+        try {
+            org.json.JSONArray arr = Api.tools().optJSONArray("tools");
+            if (arr != null) {
+                n = arr.length();
+            }
+        } catch (Throwable t) {
+        }
+        String h = " · L" + Bridge.level + " · 工具" + n;
+        if (Ai.model != null && Ai.model.length() > 0) {
+            h += " · " + Ai.model;
+        }
+        return h;
     }
 
     static void mcp() {
