@@ -290,6 +290,7 @@ public class Packer {
         Bitmap sq = square(src, size);
         byte[] b = png(sq);
         sq.recycle();
+        src.recycle();
         return b;
     }
 

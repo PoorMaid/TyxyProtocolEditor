@@ -1896,6 +1896,7 @@ public class Box extends Activity {
                     } catch (Throwable t) {
                     } finally {
                         Io.close(fo);
+                        bm.recycle();
                     }
                 } catch (Throwable t) {
                 }
@@ -6645,7 +6646,7 @@ public class Box extends Activity {
             i.putExtra("pkg", pkg);
             i.putExtra("user", user);
             int rid = getResources().getIdentifier("ic_launcher", "mipmap", getPackageName());
-            Bitmap bm = toBitmap(iconOf(pkg));
+            Bitmap bm = rid != 0 ? null : toBitmap(iconOf(pkg));
             Icon ic = rid != 0 ? Icon.createWithResource(this, rid) : Icon.createWithBitmap(bm);
             ShortcutInfo info = new ShortcutInfo.Builder(this, "bb_" + user + "_" + pkg.replace('.', '_'))
                     .setShortLabel(label)

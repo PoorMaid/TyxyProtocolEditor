@@ -183,7 +183,12 @@ public class Shot {
     }
 
     public static void clear() {
+        if (bmp != null && !bmp.isRecycled()) {
+            bmp.recycle();
+        }
         bmp = null;
         at = 0;
+        px = null;
+        pxAt = 0;
     }
 }

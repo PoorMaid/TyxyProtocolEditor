@@ -122,9 +122,12 @@ public class Glyph {
             Bitmap c = Bitmap.createBitmap(f, x, y, w, h);
             String nm = name.trim().replace("/", "").replace("|", "");
             FileOutputStream o = new FileOutputStream(new File(dir(a), nm + "_" + (System.currentTimeMillis() % 100000) + ".png"));
-            c.compress(Bitmap.CompressFormat.PNG, 100, o);
-            o.flush();
-            o.close();
+            try {
+                c.compress(Bitmap.CompressFormat.PNG, 100, o);
+                o.flush();
+            } finally {
+                o.close();
+            }
             c.recycle();
             loaded = false;
             load(a);

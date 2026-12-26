@@ -5,14 +5,22 @@ import android.os.Looper;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 public class Perf {
 
     static final Handler H = new Handler(Looper.getMainLooper());
-    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
-    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+    static final ThreadFactory FACT = new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r, "tyxy-box-bg");
+            t.setDaemon(true);
+            return t;
+        }
+    };
+    static final ThreadPoolExecutor BG = new ThreadPoolExecutor(3, 3, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(), FACT);
+    static final ThreadPoolExecutor IO = new ThreadPoolExecutor(1, 1, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(), FACT);
     static final CopyOnWriteArrayList<Runnable> CLEAN = new CopyOnWriteArrayList<Runnable>();
 
     static {
@@ -39,7 +47,9 @@ public class Perf {
         try {
             BG.execute(r);
         } catch (Throwable t) {
-            new Thread(r).start();
+            Thread t2 = new Thread(r);
+            t2.setDaemon(true);
+            t2.start();
         }
     }
 
@@ -69,7 +79,9 @@ public class Perf {
         try {
             IO.execute(r);
         } catch (Throwable t) {
-            new Thread(r).start();
+            Thread t2 = new Thread(r);
+            t2.setDaemon(true);
+            t2.start();
         }
     }
 

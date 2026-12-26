@@ -518,18 +518,19 @@ public class MapPick extends Activity {
 
         Bitmap decode(String u) {
             HttpURLConnection c = null;
+            InputStream in = null;
             try {
                 c = (HttpURLConnection) new URL(u).openConnection();
                 c.setConnectTimeout(7000);
                 c.setReadTimeout(7000);
                 c.setRequestProperty("User-Agent", "LizardBox/3.2 (Android) Mozilla/5.0");
-                InputStream in = c.getInputStream();
+                in = c.getInputStream();
                 final Bitmap bm = BitmapFactory.decodeStream(in);
-                in.close();
                 return bm;
             } catch (Throwable t) {
                 return null;
             } finally {
+                Io.close(in);
                 try {
                     if (c != null) {
                         c.disconnect();
